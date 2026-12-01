@@ -8,7 +8,6 @@ import styles from "./AppDetailPage.module.css";
 type AppDetailPageProps = {
   company: LocalizedCompany;
   text: AppTranslations;
-  sectionTitle: string;
   backHref: string;
 };
 
@@ -17,7 +16,7 @@ const BACK_LABELS = {
   en: { work: "All experience", projects: "All projects", activities: "All interests" },
 };
 
-function AppDetailPage({ company, text, sectionTitle, backHref }: AppDetailPageProps) {
+function AppDetailPage({ company, text, backHref }: AppDetailPageProps) {
   const titleId = `detail-title-${company.id}`;
   const descriptionId = `detail-description-${company.id}`;
   const backLabel = BACK_LABELS[company.language][company.section];
@@ -33,12 +32,7 @@ function AppDetailPage({ company, text, sectionTitle, backHref }: AppDetailPageP
           className={styles.caseNavigation}
           aria-label={company.language === "ru" ? "Другие истории" : "More stories"}
         >
-          <TransitionLink
-            href={backHref}
-            replace
-            className={`${styles.backButton} arrow-link`}
-            aria-label={`${text.detail.backToSection}: ${sectionTitle}`}
-          >
+          <TransitionLink href={backHref} replace className={`${styles.backButton} arrow-link`}>
             <span className="link-arrow link-arrow-back" aria-hidden="true">
               ←
             </span>

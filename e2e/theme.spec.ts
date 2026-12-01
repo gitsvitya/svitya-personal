@@ -84,20 +84,43 @@ async function measureThemeSwitch(page: Page) {
       accent: string;
       labelColor: string;
     }[] = [];
-    const start = performance.now();
-    await new Promise<void>((resolve) => {
-      function frame() {
-        frames.push({
-          time: performance.now() - start,
-          colors: snapshot(),
-          accent: getComputedStyle(document.documentElement).getPropertyValue("--accent"),
-          labelColor: getComputedStyle(activeLink.firstElementChild!).color,
-        });
-        if (performance.now() - start < 600) requestAnimationFrame(frame);
-        else resolve();
-      }
-      requestAnimationFrame(frame);
-    });
+    const root = document.documentElement;
+    const palette = root
+      .getAnimations()
+      .find(
+        (animation) =>
+          animation instanceof CSSTransition && animation.transitionProperty === "--bg-page"
+      );
+    const duration = Number(palette?.effect?.getComputedTiming().duration);
+    if (!(duration > 0)) throw new Error("Expected the root palette to animate");
+
+    // Reading hundreds of properties can span multiple animation frames on CI.
+    // Hold every transition at the same time while inspecting the rendered colors.
+    const animations = document.getAnimations();
+    for (const animation of animations) animation.pause();
+    const capture = (time: number) => {
+      frames.push({
+        time,
+        colors: snapshot(),
+        accent: getComputedStyle(root).getPropertyValue("--accent"),
+        labelColor: getComputedStyle(activeLink.firstElementChild!).color,
+      });
+    };
+    for (const fraction of [0, 0.15, 0.35, 0.6, 0.85]) {
+      const time = duration * fraction;
+      for (const animation of animations) animation.currentTime = time;
+      await new Promise(requestAnimationFrame);
+      capture(time);
+    }
+
+    // Finishing the palette re-enables component transitions. Sample immediately
+    // and on the next frame to catch an unwanted second animation at that point.
+    for (const animation of animations) animation.finish();
+    await Promise.allSettled(animations.map((animation) => animation.finished));
+    capture(duration);
+    await new Promise(requestAnimationFrame);
+    capture(duration);
+    await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
     const after = snapshot();
     const bodyIndex = targets.findIndex(
       ({ element, property }) => element === document.body && property === "background-color"
@@ -115,13 +138,13 @@ async function measureThemeSwitch(page: Page) {
           ) / distance;
     };
     const mismatches: { label: string; time: number; progress: number; expected: number }[] = [];
-    let sampledFrames = 0;
+    let intermediateFrames = 0;
     for (const frame of frames) {
       const expected = progress(bodyIndex, frame.colors[bodyIndex]!)!;
       // Include settled frames: restoring local transitions used to cause a
       // second color transition after the root palette had already finished.
       if (expected < 0.08) continue;
-      sampledFrames++;
+      if (expected < 0.98) intermediateFrames++;
       frame.colors.forEach((values, index) => {
         const actual = progress(index, values);
         if (actual !== null && Math.abs(actual - expected) > 0.04)
@@ -134,7 +157,7 @@ async function measureThemeSwitch(page: Page) {
       });
     }
     return {
-      sampledFrames,
+      intermediateFrames,
       mismatches: mismatches.slice(0, 20),
       activeMismatches: frames
         .filter(({ accent, labelColor }) =>
@@ -169,7 +192,7 @@ test("synchronizes theme colors in settings, icons, menu and banner", async ({ c
     if (path === "/ru/settings") await page.getByRole("button", { name: "Разделы" }).click();
     for (const direction of ["dark", "light"]) {
       const result = await measureThemeSwitch(page);
-      expect(result.sampledFrames, `${path} → ${direction}`).toBeGreaterThan(0);
+      expect(result.intermediateFrames, `${path} → ${direction}`).toBeGreaterThanOrEqual(2);
       expect(result.changedColors).toBeGreaterThan(20);
       expect(result.mismatches, `${path} → ${direction}`).toEqual([]);
       expect(result.activeMismatches, `${path} → ${direction}: active navigation color`).toEqual(

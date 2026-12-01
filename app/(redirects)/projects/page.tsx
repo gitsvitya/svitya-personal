@@ -1,5 +1,5 @@
-import { redirectToPreferredSection } from "@/app/route-helpers";
+import { redirectToPreferredSection, type RedirectPageProps } from "@/app/route-helpers";
 
-export default async function LegacyProjectsPage() {
-  await redirectToPreferredSection("projects");
+export default async function LegacyProjectsPage({ searchParams }: RedirectPageProps) {
+  await redirectToPreferredSection("projects", searchParams);
 }

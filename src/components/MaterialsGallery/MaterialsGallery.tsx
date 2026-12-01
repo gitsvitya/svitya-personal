@@ -103,6 +103,14 @@ function MaterialsGallery({ items, text, companyName, compact = false }: Materia
   useEffect(() => {
     function handleArrowNavigation(event: KeyboardEvent) {
       if (!activeMaterial || !hasNavigation || !isModalVisible || !isMaterialVisible) return;
+      if (
+        event.defaultPrevented ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey
+      )
+        return;
       if (event.key === "ArrowLeft") {
         event.preventDefault();
         showPreviousMaterial();
@@ -181,6 +189,7 @@ function MaterialsGallery({ items, text, companyName, compact = false }: Materia
                   {material.metadata && (
                     <span className={styles.previewMetadata}>{material.metadata}</span>
                   )}
+                  <p className={styles.description}>{material.description}</p>
                   <span className={styles.previewAction}>
                     {text.detail.openMaterial}
                     <span className={`link-arrow ${styles.previewArrow}`} aria-hidden="true">
@@ -261,7 +270,6 @@ function MaterialModalContent({
           <Image
             className={`${styles.modalImage} ${visibilityClass}`}
             src={fullImage}
-            unoptimized={material.type === "image" && typeof fullImage === "string"}
             alt={`${companyName}: ${material.title}`}
             width={sourceDimensions.width}
             height={sourceDimensions.height}

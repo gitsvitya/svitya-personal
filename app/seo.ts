@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BASE_URL } from "./site";
+import { BASE_URL } from "./site.mjs";
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, resolveLanguage, resolveSection } from "./sections";
 import type { Language, Section } from "../src/types/domain";
 

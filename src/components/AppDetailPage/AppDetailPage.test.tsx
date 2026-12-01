@@ -35,7 +35,6 @@ describe("AppDetailPage", () => {
     const page = AppDetailPage({
       company,
       text: getTranslations("ru"),
-      sectionTitle: "Опыт работы",
       backHref: "/ru/work",
     });
     const container = page.props.children as ReactElement<{ children: ReactNode }>;
@@ -63,7 +62,6 @@ describe("AppDetailPage", () => {
       preventDefault: vi.fn(),
     };
     expect(link.props.href).toBe("/ru/work");
-    expect(link.props["aria-label"]).toBe("Вернуться к разделу: Опыт работы");
     link.props.onClick(event as unknown as MouseEvent<HTMLAnchorElement>);
 
     expect(event.preventDefault).toHaveBeenCalledOnce();
@@ -81,7 +79,6 @@ describe("AppDetailPage", () => {
     const page = AppDetailPage({
       company,
       text: getTranslations(language),
-      sectionTitle: getTranslations(language).sections[company.section],
       backHref,
     });
     const container = page.props.children as ReactElement<{ children: ReactNode }>;

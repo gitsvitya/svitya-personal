@@ -2,6 +2,7 @@
 
 import {
   useCallback,
+  useEffect,
   useLayoutEffect,
   useSyncExternalStore,
   type Dispatch,
@@ -76,6 +77,38 @@ function subscribe(onStoreChange: () => void): () => void {
 }
 export function useThemePreference(initialTheme: Theme) {
   const pathname = usePathname();
+  useEffect(() => {
+    function refresh() {
+      const theme = resolveTheme(readPreference());
+      if (document.documentElement.dataset.theme !== theme) animateTheme(theme);
+      window.dispatchEvent(new Event(THEME_EVENT));
+    }
+    function onVisibilityChange() {
+      if (document.visibilityState === "visible") refresh();
+    }
+    function onCookieChange(event: CookieChangeEvent) {
+      if ([...event.changed, ...event.deleted].some((cookie) => cookie.name === "theme")) refresh();
+    }
+    let store: CookieStore | undefined;
+    try {
+      // Firefox can receive a broadcast before another tab's cookie write is visible.
+      // The cookie event fires after the receiving document has the new value.
+      store = window.cookieStore;
+      store?.addEventListener("change", onCookieChange);
+    } catch {
+      // Sandboxed documents can reject access to the cookie store.
+    }
+    window.addEventListener("focus", refresh);
+    window.addEventListener("pageshow", refresh);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    refresh();
+    return () => {
+      store?.removeEventListener("change", onCookieChange);
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("pageshow", refresh);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, []);
   useLayoutEffect(() => {
     // Root layouts can update during locale navigation; restore the persisted choice before paint.
     applyTheme(resolveTheme(readPreference()));

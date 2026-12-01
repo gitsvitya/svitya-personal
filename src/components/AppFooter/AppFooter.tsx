@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { LINKEDIN_URL, TELEGRAM_URL } from "../../content/contact-links";
 import type { Language } from "../../types/domain";
 import type { AppTranslations } from "../../content/ui-text";
 import AppIcon from "../AppIcon/AppIcon";
@@ -28,7 +29,7 @@ function AppFooter({ text, language, initialYear }: AppFooterProps) {
                 <li className={styles.navigationListItem}>
                   <a
                     className={styles.link}
-                    href="https://www.t.me/vstrokov"
+                    href={TELEGRAM_URL}
                     target="_blank"
                     rel="noreferrer noopener"
                   >
@@ -45,7 +46,7 @@ function AppFooter({ text, language, initialYear }: AppFooterProps) {
                 <li className={styles.navigationListItem}>
                   <a
                     className={styles.link}
-                    href="https://www.linkedin.com/in/victor-strokov"
+                    href={LINKEDIN_URL}
                     target="_blank"
                     rel="noreferrer noopener"
                   >

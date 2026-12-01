@@ -89,3 +89,57 @@ test("reconciles a system theme change between initial paint and subscription", 
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(250, 250, 248)");
 });
+
+test("synchronizes the selected theme between open tabs", async ({ context, page }) => {
+  const other = await context.newPage();
+  await page.emulateMedia({ colorScheme: "light" });
+  await other.emulateMedia({ colorScheme: "light" });
+  await Promise.all([page.goto("/en/settings"), other.goto("/ru/settings")]);
+  const otherChoice = (value: string) => other.locator(`[data-theme-choice="${value}"]`);
+
+  for (const preference of ["dark", "system"]) {
+    await page.locator(`[data-theme-choice="${preference}"]`).click();
+    await expect(otherChoice(preference)).toHaveAttribute("aria-pressed", "true");
+    await expect(other.locator("html")).toHaveAttribute(
+      "data-theme",
+      preference === "system" ? "light" : preference
+    );
+  }
+  // Rapid changes in both documents must converge on the last persisted choice.
+  await page
+    .locator('[data-theme-choice="dark"]')
+    .evaluate((button: HTMLButtonElement) => button.click());
+  await otherChoice("system").evaluate((button: HTMLButtonElement) => button.click());
+  await page
+    .locator('[data-theme-choice="light"]')
+    .evaluate((button: HTMLButtonElement) => button.click());
+  await expect(otherChoice("light")).toHaveAttribute("aria-pressed", "true");
+  await expect(other.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator('[data-theme-choice="light"]')).toHaveAttribute("aria-pressed", "true");
+  expect((await context.cookies()).find((cookie) => cookie.name === "theme")?.value).toBe("light");
+});
+
+test("restores the shared theme on return without cookie change events", async ({
+  context,
+  page,
+  baseURL,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "cookieStore", { value: undefined });
+  });
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/en/settings");
+  await expect(page.locator("main > div")).toHaveCSS("opacity", "1");
+  for (const [event, preference] of [
+    ["focus", "dark"],
+    ["pageshow", "light"],
+  ] as const) {
+    await context.addCookies([{ name: "theme", value: preference, url: baseURL! }]);
+    await page.evaluate((type) => window.dispatchEvent(new Event(type)), event);
+    await expect(page.locator(`[data-theme-choice="${preference}"]`)).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+    await expect(page.locator("html")).toHaveAttribute("data-theme", preference);
+  }
+});

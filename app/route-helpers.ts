@@ -16,29 +16,18 @@ import { getPreferredLanguage } from "./redirectByLocale";
 
 type AwaitableParams<T> = Promise<T | undefined> | undefined;
 
-type LanguageParams = {
-  lang?: string;
-};
-
 type LocalizedSectionParams = {
   lang?: string;
   section?: string;
-};
-
-export type LanguageHomePageProps = {
-  params?: AwaitableParams<LanguageParams>;
 };
 
 export type LocalizedSectionPageProps = {
   params?: AwaitableParams<LocalizedSectionParams>;
 };
 
-type ResolvedLanguageParams = {
+type ResolvedLocalizedSectionParams = {
   rawLanguage?: string;
   language: Language;
-};
-
-type ResolvedLocalizedSectionParams = ResolvedLanguageParams & {
   rawSection?: string;
   section: Section;
   isLanguageValid: boolean;
@@ -49,18 +38,6 @@ export function getLocalizedSectionStaticParams(): Array<{ lang: Language; secti
   return SUPPORTED_LANGUAGES.flatMap((lang) =>
     SUPPORTED_SECTIONS.map((section) => ({ lang, section }))
   );
-}
-
-export async function resolveLanguageParams(
-  params?: AwaitableParams<LanguageParams>
-): Promise<ResolvedLanguageParams> {
-  const resolvedParams = await params;
-  const rawLanguage = resolvedParams?.lang;
-
-  return {
-    rawLanguage,
-    language: resolveLanguage(rawLanguage),
-  };
 }
 
 export async function resolveLocalizedSectionParams(
@@ -109,11 +86,23 @@ export function getCompanyPageTitle(language: Language, company: LocalizedCompan
   return `${company.name} | ${getSiteName(language)}`;
 }
 
-export function redirectToLocalizedSection(language: Language, section: Section): never {
-  redirect(`/${language}/${section}`);
-}
+export type RedirectPageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
-export async function redirectToPreferredSection(section: Section): Promise<never> {
-  const language = await getPreferredLanguage();
-  redirectToLocalizedSection(language, section);
+export async function redirectToPreferredSection(
+  section: Section,
+  searchParams: RedirectPageProps["searchParams"]
+): Promise<never> {
+  const [language, params] = await Promise.all([getPreferredLanguage(), searchParams]);
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (Array.isArray(value)) {
+      for (const entry of value) query.append(key, entry);
+    } else if (value !== undefined) {
+      query.append(key, value);
+    }
+  }
+  const path = `/${language}/${section}`;
+  redirect(query.size ? `${path}?${query}` : path);
 }

@@ -5,6 +5,24 @@ import { join } from "node:path";
 import { getDownloadFilename } from "../src/utils/downloads";
 import { expectSuggestedFilename } from "./helpers/downloads";
 
+test.describe("server-rendered gallery captions", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("provides the description next to the sales infographic in both languages", async ({
+    page,
+  }) => {
+    for (const [locale, caption] of [
+      ["ru", "способах доставки и доле возвратов"],
+      ["en", "bestsellers, delivery methods and return rate"],
+    ] as const) {
+      await page.goto(`/${locale}/projects/madburglarcat`);
+      const card = page.locator('article:has(a[href*="sales-summary"])');
+      await expect(card.locator("p")).toContainText(caption);
+      await expect(card.locator("p")).toBeVisible();
+    }
+  });
+});
+
 const materialExamples = [
   {
     type: "document",
@@ -264,6 +282,19 @@ for (const language of ["ru", "en"] as const) {
     const dialog = page.getByRole("dialog");
     await expect(dialog).toHaveCSS("opacity", "1");
     await expect(dialog.locator('[aria-live="polite"]')).toHaveText(`1 / 4`);
+    const modifiersPassThrough = await dialog.evaluate((element) =>
+      ["altKey", "ctrlKey", "metaKey", "shiftKey"].every((modifier) =>
+        element.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "ArrowRight",
+            bubbles: true,
+            cancelable: true,
+            [modifier]: true,
+          })
+        )
+      )
+    );
+    expect(modifiersPassThrough).toBe(true);
     await page.keyboard.press("ArrowRight");
     await expect(dialog).toHaveAccessibleName(mappngoMaterials[language][1].title);
     await page.keyboard.press("ArrowLeft");
@@ -338,14 +369,15 @@ for (const language of ["ru", "en"] as const) {
         await expect(openWindow).not.toHaveAttribute("download");
         if (material.href.endsWith(".png")) {
           const modalImage = dialog.getByRole("img");
-          const originalUrl = new URL(material.href, page.url()).href;
           await expect
             .poll(() =>
               modalImage.evaluate((img: HTMLImageElement) =>
-                img.complete && img.naturalWidth > 0 ? img.currentSrc : ""
+                img.complete && img.naturalWidth > 0
+                  ? new URL(img.currentSrc).searchParams.get("url")
+                  : null
               )
             )
-            .toBe(originalUrl);
+            .toBe(material.href);
           const popupPromise = context.waitForEvent("page");
           await openWindow.click();
           const popup = await popupPromise;
@@ -523,7 +555,12 @@ for (const language of ["ru", "en"] as const) {
         await expect(dialog).toHaveAccessibleName(
           language === "ru" ? "Товарная сетка" : "Product range"
         );
-        await expect(dialog.locator("img")).toHaveAttribute("src", href);
+        const image = dialog.locator("img");
+        await expect(image).toHaveAttribute("srcset", /\s\d+w/);
+        const candidate = await image.evaluate((element: HTMLImageElement) =>
+          new URL(element.currentSrc).searchParams.get("url")
+        );
+        expect(candidate).toBe(href);
       }
       if (file === productRange || file === salesSummary) {
         const downloadPromise = page.waitForEvent("download");

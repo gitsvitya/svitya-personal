@@ -89,7 +89,11 @@ function SiteShell({
 
   useEffect(() => {
     document.documentElement.lang = language;
-    document.cookie = `lang=${language}; path=/; max-age=31536000; samesite=lax`;
+    try {
+      document.cookie = `lang=${language}; path=/; max-age=31536000; samesite=lax`;
+    } catch {
+      // In storage-restricted documents the URL still carries the active language.
+    }
   }, [language]);
 
   useEffect(() => {

@@ -70,16 +70,16 @@ test("closes the mobile menu at the CSS desktop breakpoint", async ({ context, p
   await page.setViewportSize({ width: 768, height: 900 });
   await page.goto("/en/about");
 
-  const menuButton = page.locator('button[aria-controls="app-nav-list"]');
+  const menuButton = page.locator('summary[aria-controls="app-nav-list"]');
   await menuButton.click();
-  await expect(menuButton).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("header details")).toHaveJSProperty("open", true);
 
   await page.setViewportSize({ width: 769, height: 900 });
   await expect(menuButton).toBeHidden();
   // Wait for the media-query event before resizing back; CSS updates first.
-  await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("header details")).toHaveJSProperty("open", false);
   await page.setViewportSize({ width: 768, height: 900 });
-  await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("header details")).toHaveJSProperty("open", false);
 });
 
 for (const language of ["ru", "en"] as const) {

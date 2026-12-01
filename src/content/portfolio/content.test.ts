@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 import { COMPANY_IDS, LANGUAGES } from "../../types/domain";
 import { COMPANIES, getLocalizedCompany } from "./registry";
@@ -177,7 +177,7 @@ describe("portfolio content", () => {
   it("gives every downloadable file a unique Cyrillic name using the same convention", () => {
     const publicDocuments = readdirSync(PUBLIC_DIRECTORY, { recursive: true, encoding: "utf8" })
       .filter((path) => /\.(pdf|docx|fig)$/.test(path))
-      .map((path) => `/${path}`);
+      .map((path) => `/${path.split(sep).join("/")}`);
     const downloadPaths = Object.keys(downloadNames);
     expect(downloadPaths.filter((path) => !path.endsWith(".png")).sort()).toEqual(
       publicDocuments.sort()

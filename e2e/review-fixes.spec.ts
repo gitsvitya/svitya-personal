@@ -98,11 +98,11 @@ test("returns menu focus on Escape without moving focus from the page", async ({
   await context.addCookies([{ name: "cookie_notice_closed", value: "1", url: baseURL! }]);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/en/about");
-  const menu = page.locator('button[aria-controls="app-nav-list"]');
+  const menu = page.locator('summary[aria-controls="app-nav-list"]');
   await menu.click();
   await page.locator('nav a[href="/en/work"]').focus();
   await page.keyboard.press("Escape");
-  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("header details")).toHaveJSProperty("open", false);
   await expect(menu).toBeFocused();
 
   await menu.click();
@@ -110,8 +110,50 @@ test("returns menu focus on Escape without moving focus from the page", async ({
   await heading.evaluate((element) => element.setAttribute("tabindex", "-1"));
   await heading.focus();
   await page.keyboard.press("Escape");
-  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("header details")).toHaveJSProperty("open", false);
   await expect(heading).toBeFocused();
+});
+
+test("closes the mobile menu when keyboard focus leaves it", async ({
+  browserName,
+  context,
+  page,
+  baseURL,
+}) => {
+  await context.addCookies([{ name: "cookie_notice_closed", value: "1", url: baseURL! }]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/en/work/cheminsight");
+  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  const tabToLink = browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
+  const lastItem = page.locator("header nav a").last();
+  await expect(lastItem).toBeVisible();
+  await lastItem.focus();
+  await expect(lastItem).toBeFocused();
+  await page.keyboard.press(tabToLink);
+  await expect(page.locator("header details")).toHaveJSProperty("open", false);
+  await expect(page.locator('header a[lang="ru"]')).toBeFocused();
+  await page.keyboard.press(tabToLink);
+  await page.keyboard.press(tabToLink);
+  await expect(page.getByRole("link", { name: "All experience", exact: true })).toBeFocused();
+});
+
+test("keeps localized navigation usable when writing cookies throws", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.addInitScript(() => {
+    Object.defineProperty(document, "cookie", {
+      get: () => "",
+      set: () => {
+        throw new DOMException("Storage is restricted", "SecurityError");
+      },
+    });
+  });
+  await page.goto("/en/about");
+  await expect(page.getByRole("region", { name: "Cookie notice" })).toBeVisible();
+  await page.locator('header a[lang="ru"]').click();
+  await expect(page).toHaveURL("/ru/about");
+  await expect(page.getByRole("heading", { name: "Виктор Строков", exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
 });
 
 for (const width of [320, 961, 1280]) {
@@ -317,7 +359,7 @@ for (const language of ["ru", "en"] as const) {
     );
     await caseNavigation
       .getByRole("link", {
-        name: language === "ru" ? "Вернуться к разделу: Проекты" : "Back to section: Projects",
+        name: language === "ru" ? "К проектам" : "All projects",
         exact: true,
       })
       .click();

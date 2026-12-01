@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, type MouseEvent } from "react";
 import type { Language, SectionPath } from "../../types/domain";
 import type { AppTranslations } from "../../content/ui-text";
 import { shouldHandleClientNavigation } from "../../utils/navigation";
@@ -10,7 +10,6 @@ import { useSitePreferences } from "../SiteShell/SitePreferencesContext";
 import styles from "./AppHeader.module.css";
 
 const DESKTOP_MEDIA_QUERY = "(min-width: 769px)";
-const subscribeToHydration = () => () => undefined;
 type AppHeaderProps = {
   text: AppTranslations;
   language: Language;
@@ -21,17 +20,9 @@ type AppHeaderProps = {
 function AppHeader({ text, language, activePath, onNavigate }: AppHeaderProps) {
   const pathname = usePathname();
   const { changeLanguage } = useSitePreferences();
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const menuListRef = useRef<HTMLUListElement>(null);
-  const isHydrated = useSyncExternalStore(
-    subscribeToHydration,
-    () => true,
-    () => false
-  );
-  const menuRoute = `${language}${activePath}`;
-  const [menuState, setMenuState] = useState({ route: menuRoute, open: false });
-  const isMenuOpen = menuState.route === menuRoute && menuState.open;
-  if (menuState.route !== menuRoute) setMenuState({ route: menuRoute, open: false });
+  const menuRef = useRef<HTMLDetailsElement>(null);
+  const menuButtonRef = useRef<HTMLElement>(null);
+  const previousPath = useRef(pathname);
   const navigationItems: Array<{ path: SectionPath; label: string }> = [
     { path: "/about", label: text.sections.about },
     { path: "/work", label: text.navigation.work },
@@ -40,33 +31,27 @@ function AppHeader({ text, language, activePath, onNavigate }: AppHeaderProps) {
     { path: "/settings", label: text.sections.settings },
   ];
 
+  useLayoutEffect(() => {
+    if (previousPath.current !== pathname && menuRef.current) menuRef.current.open = false;
+    previousPath.current = pathname;
+  }, [pathname]);
+
   useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key !== "Escape" || !isMenuOpen) return;
-      const isFocusInsideMenu = menuListRef.current?.contains(document.activeElement);
-      setMenuState((previous) => ({ ...previous, open: false }));
-      if (isFocusInsideMenu) {
-        event.preventDefault();
-        menuButtonRef.current?.focus();
-      }
+    const menu = menuRef.current;
+    if (!menu) return;
+    function handleDesktopChange(event: MediaQueryListEvent) {
+      if (event.matches && menu) menu.open = false;
     }
     const desktopMedia = window.matchMedia(DESKTOP_MEDIA_QUERY);
-    function handleDesktopChange(event: MediaQueryListEvent) {
-      if (event.matches) setMenuState((previous) => ({ ...previous, open: false }));
-    }
-    document.addEventListener("keydown", handleKeyDown);
     desktopMedia.addEventListener("change", handleDesktopChange);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      desktopMedia.removeEventListener("change", handleDesktopChange);
-    };
-  }, [isMenuOpen]);
+    return () => desktopMedia.removeEventListener("change", handleDesktopChange);
+  }, []);
 
   function handleNavigation(event: MouseEvent<HTMLAnchorElement>, path: SectionPath) {
     if (!shouldHandleClientNavigation(event)) return;
     event.preventDefault();
     onNavigate(path);
-    if (path === activePath) setMenuState({ route: menuRoute, open: false });
+    if (path === activePath && menuRef.current) menuRef.current.open = false;
   }
 
   return (
@@ -75,62 +60,75 @@ function AppHeader({ text, language, activePath, onNavigate }: AppHeaderProps) {
         {text.navigation.skipToContent}
       </a>
       <div className={`layout-container ${styles.container}`}>
-        <nav
-          aria-label={text.navigation.menuLabel}
-          className={`${styles.navigationBlock} ${isHydrated ? styles.enhanced : ""}`}
-        >
-          <button
-            ref={menuButtonRef}
-            type="button"
-            className={`button-control ${styles.menuToggle} ${isMenuOpen ? styles.menuToggleActive : ""}`}
-            aria-expanded={isMenuOpen}
-            aria-controls="app-nav-list"
-            onClick={() => setMenuState({ route: menuRoute, open: !isMenuOpen })}
+        <nav aria-label={text.navigation.menuLabel} className={styles.navigationBlock}>
+          <details
+            ref={menuRef}
+            className={styles.menu}
+            suppressHydrationWarning
+            onBlur={(event) => {
+              const next = event.relatedTarget;
+              if (next instanceof Node && !event.currentTarget.contains(next)) {
+                event.currentTarget.open = false;
+              }
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && event.currentTarget.open) {
+                event.preventDefault();
+                event.currentTarget.open = false;
+                menuButtonRef.current?.focus();
+              }
+            }}
           >
-            <span className="button-label">
-              {isMenuOpen ? (language === "ru" ? "Закрыть" : "Close") : text.navigation.menuLabel}
-            </span>
-            <span className={styles.menuIcon} aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </span>
-          </button>
-          <ul
-            ref={menuListRef}
-            id="app-nav-list"
-            className={`${styles.listItems} ${isMenuOpen ? styles.menuOpen : ""}`}
-          >
-            {navigationItems.map(({ path, label }) => {
-              const isActive = activePath === path;
-              return (
-                <li
-                  key={path}
-                  className={`${styles.listItem} ${isActive ? styles.listItemActive : ""}`}
-                >
-                  <Link
-                    className={`${styles.listItemLink} ${path === "/settings" ? styles.iconLink : ""} ${isActive ? styles.listItemLinkActive : ""}`}
-                    href={buildLocalizedPath(language, path)}
-                    aria-current={isActive ? "page" : undefined}
-                    aria-label={path === "/settings" ? label : undefined}
-                    title={path === "/settings" ? label : undefined}
-                    onClick={(event) => handleNavigation(event, path)}
+            <summary
+              ref={menuButtonRef}
+              role="button"
+              className={`button-control ${styles.menuToggle}`}
+              aria-controls="app-nav-list"
+            >
+              <span className={`button-label ${styles.openLabel}`}>
+                {text.navigation.menuLabel}
+              </span>
+              <span className={`button-label ${styles.closeLabel}`}>
+                {language === "ru" ? "Закрыть" : "Close"}
+              </span>
+              <span className={styles.menuIcon} aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </span>
+            </summary>
+            <ul id="app-nav-list" className={styles.listItems}>
+              {navigationItems.map(({ path, label }) => {
+                const isActive = activePath === path;
+                return (
+                  <li
+                    key={path}
+                    className={`${styles.listItem} ${isActive ? styles.listItemActive : ""}`}
                   >
-                    {path === "/settings" ? (
-                      <>
-                        <AppIcon name="settings" className={styles.settingsIcon} />
-                        <span className={styles.settingsLabel}>{label}</span>
-                      </>
-                    ) : (
-                      <span key={language} className="route-reveal">
-                        {label}
-                      </span>
-                    )}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+                    <Link
+                      className={`${styles.listItemLink} ${path === "/settings" ? styles.iconLink : ""} ${isActive ? styles.listItemLinkActive : ""}`}
+                      href={buildLocalizedPath(language, path)}
+                      aria-current={isActive ? "page" : undefined}
+                      aria-label={path === "/settings" ? label : undefined}
+                      title={path === "/settings" ? label : undefined}
+                      onClick={(event) => handleNavigation(event, path)}
+                    >
+                      {path === "/settings" ? (
+                        <>
+                          <AppIcon name="settings" className={styles.settingsIcon} />
+                          <span className={styles.settingsLabel}>{label}</span>
+                        </>
+                      ) : (
+                        <span key={language} className="route-reveal">
+                          {label}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
         </nav>
         <div className={styles.languages} role="group" aria-label={text.settings.language}>
           {(["ru", "en"] as const).map((locale) => (

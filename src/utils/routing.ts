@@ -83,7 +83,15 @@ export function buildLocalizedDetailPath(
 export function getLegacyHashPath(): SectionPath | null {
   if (typeof window === "undefined") return null;
   const { hash } = window.location;
-  if (!hash || !hash.startsWith("#/")) return null;
+  switch (hash) {
+    case "#workExp":
+      return "/work";
+    case "#projectsExp":
+      return "/projects";
+    case "#otherExp":
+      return "/activities";
+  }
+  if (!hash.startsWith("#/")) return null;
   const candidate = trimPath(hash.slice(1));
   return isAllowedSectionPath(candidate) ? candidate : null;
 }

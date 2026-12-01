@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { BASE_URL } from "./site";
+import { BASE_URL } from "./site.mjs";
 
 export default function robots(): MetadataRoute.Robots {
   return {

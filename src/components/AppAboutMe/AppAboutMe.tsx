@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { BASE_URL } from "@/app/site.mjs";
+import { LINKEDIN_URL, TELEGRAM_URL } from "../../content/contact-links";
 import type { AppTranslations } from "../../content/ui-text";
 import type { Language } from "../../types/domain";
 import { buildLocalizedPath } from "../../utils/routing";
@@ -10,8 +12,28 @@ import styles from "./AppAboutMe.module.css";
 type AppAboutMeProps = { text: AppTranslations; language: Language };
 
 function AppAboutMe({ text, language }: AppAboutMeProps) {
+  const url = new URL(buildLocalizedPath(language, "/about"), BASE_URL).href;
+  const profile = {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    url,
+    inLanguage: language,
+    mainEntity: {
+      "@type": "Person",
+      "@id": `${BASE_URL}/#person`,
+      name: text.about.title,
+      description: text.about.description,
+      image: new URL(portrait.src, BASE_URL).href,
+      sameAs: [TELEGRAM_URL, LINKEDIN_URL],
+    },
+  };
+
   return (
     <Section id="about" contentClassName={styles.container}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(profile).replace(/</g, "\\u003c") }}
+      />
       <div className={styles.hero}>
         <div className={styles.identity}>
           <Image
@@ -56,7 +78,7 @@ function AppAboutMe({ text, language }: AppAboutMeProps) {
         </p>
         <a
           className={`button-control button-primary arrow-link ${styles.contactLink}`}
-          href="https://t.me/vstrokov"
+          href={TELEGRAM_URL}
           target="_blank"
           rel="noopener noreferrer"
         >

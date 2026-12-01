@@ -75,7 +75,6 @@ export default async function LocalizedCompanyPage({ params }: LocalizedCompanyP
     <AppDetailPage
       company={localizedCompany}
       text={text}
-      sectionTitle={text.sections[company.section]}
       backHref={`/${language}/${company.section}`}
     />
   );

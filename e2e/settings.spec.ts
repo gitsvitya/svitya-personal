@@ -59,7 +59,7 @@ for (const width of [1280, 390]) {
     await expect(
       page.locator("header #theme-toggle, header #language-toggle, footer button")
     ).toHaveCount(0);
-    const menu = page.locator('button[aria-controls="app-nav-list"]');
+    const menu = page.locator('summary[aria-controls="app-nav-list"]');
     if (width < 769) await menu.click();
     await page.locator('nav a[href="/en/settings"]').click();
     await expect(page).toHaveURL(/\/en\/settings$/);
@@ -68,7 +68,7 @@ for (const width of [1280, 390]) {
       "aria-current",
       "page"
     );
-    if (width < 769) await expect(menu).toHaveAttribute("aria-expanded", "false");
+    if (width < 769) await expect(page.locator("header details")).toHaveJSProperty("open", false);
 
     const theme = page.locator('[data-theme-choice="dark"]');
     await theme.focus();

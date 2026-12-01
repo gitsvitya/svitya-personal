@@ -56,7 +56,6 @@ export const uiText = {
       close: "Закрыть",
     },
     detail: {
-      backToSection: "Вернуться к разделу",
       materialsTitle: "Материалы",
       download: "Скачать",
       downloadOriginal: "Скачать оригинал",
@@ -137,7 +136,6 @@ export const uiText = {
       close: "Close",
     },
     detail: {
-      backToSection: "Back to section",
       materialsTitle: "Materials",
       download: "Download",
       downloadOriginal: "Download original",

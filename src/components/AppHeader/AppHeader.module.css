@@ -11,8 +11,25 @@
   display: flex;
   align-items: center;
 }
-.menuToggle {
+/* The same links form an always-visible desktop nav and a native mobile disclosure. */
+.menu::details-content {
+  content-visibility: visible;
+}
+.menuToggle,
+.menu .closeLabel,
+.menu[open] .openLabel {
   display: none;
+}
+.menuToggle::-webkit-details-marker {
+  display: none;
+}
+.menu[open] .closeLabel {
+  display: inline;
+}
+@supports not selector(details::details-content) {
+  .menuToggle {
+    display: inline-flex;
+  }
 }
 .menuIcon {
   width: 22px;
@@ -31,13 +48,13 @@
     transform var(--transition-fast),
     opacity var(--transition-fast);
 }
-.menuToggleActive .menuIcon span:nth-child(1) {
+.menu[open] .menuIcon span:nth-child(1) {
   transform: translateY(7px) rotate(45deg);
 }
-.menuToggleActive .menuIcon span:nth-child(2) {
+.menu[open] .menuIcon span:nth-child(2) {
   opacity: 0;
 }
-.menuToggleActive .menuIcon span:nth-child(3) {
+.menu[open] .menuIcon span:nth-child(3) {
   transform: translateY(-7px) rotate(-45deg);
 }
 .listItems {
@@ -147,21 +164,14 @@
     order: -1;
   }
   .navigationBlock {
-    flex: 1 0 100%;
-  }
-  .navigationBlock.enhanced {
     flex: 0 1 auto;
   }
-  .enhanced .menuToggle {
+  .menuToggle {
     display: inline-flex;
     gap: 10px;
     padding: 9px 18px;
   }
   .listItems {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .enhanced .listItems {
     display: grid;
     position: absolute;
     top: 100%;
@@ -185,7 +195,7 @@
       background-color var(--transition-theme),
       border-color var(--transition-theme);
   }
-  .enhanced .menuOpen {
+  .menu[open] .listItems {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
@@ -211,7 +221,7 @@
   }
 }
 @media (min-width: 641px) and (max-width: 768px) {
-  .enhanced .listItems {
+  .listItems {
     left: var(--layout-padding-tablet);
     right: var(--layout-padding-tablet);
   }

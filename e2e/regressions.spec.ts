@@ -2,20 +2,168 @@ import { expect, test } from "@playwright/test";
 
 const origin = "http://127.0.0.1:3100";
 
-test("serves the correct document language before hydration on every portfolio route", async ({
+test("publishes indexable, localized HTML for every canonical URL in the sitemap", async ({
+  request,
+  page,
+}) => {
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.status()).toBe(200);
+  const locations = await page.evaluate(
+    (xml) =>
+      Array.from(
+        new DOMParser().parseFromString(xml, "text/xml").querySelectorAll("loc"),
+        (el) => el.textContent
+      ),
+    await sitemap.text()
+  );
+  expect(locations).toHaveLength(30);
+  expect(new Set(locations).size).toBe(locations.length);
+
+  for (const location of locations) {
+    const url = new URL(location);
+    const [, lang, ...segments] = url.pathname.split("/");
+    expect(url.origin).toBe("https://svitya.com");
+    const response = await request.get(url.pathname, { maxRedirects: 0 });
+    expect(response.status(), location).toBe(200);
+    const metadata = await page.evaluate(
+      (html) => {
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        return {
+          lang: doc.documentElement.lang,
+          canonical: doc.querySelector('link[rel="canonical"]')?.getAttribute("href"),
+          robots: doc.querySelector('meta[name="robots"]')?.getAttribute("content"),
+          alternates: Object.fromEntries(
+            Array.from(doc.querySelectorAll("link[hreflang]"), (link) => [
+              link.getAttribute("hreflang"),
+              link.getAttribute("href"),
+            ])
+          ),
+          heading: doc.querySelector("h1")?.textContent,
+          structuredData: Array.from(
+            doc.querySelectorAll('script[type="application/ld+json"]'),
+            (script) => JSON.parse(script.textContent)
+          ),
+        };
+      },
+      await response.text()
+    );
+    expect(metadata.lang).toBe(lang);
+    expect(metadata.canonical).toBe(location);
+    expect(metadata.robots).toContain("index");
+    expect(metadata.robots).not.toContain("noindex");
+    const path = segments.join("/");
+    const english = `https://svitya.com/en/${path}`;
+    const russian = `https://svitya.com/ru/${path}`;
+    expect(metadata.alternates).toEqual({ en: english, ru: russian, "x-default": english });
+    expect(locations).toContain(english);
+    expect(locations).toContain(russian);
+    if (path === "about") {
+      expect(metadata.structuredData).toContainEqual(
+        expect.objectContaining({
+          "@type": "ProfilePage",
+          url: location,
+          mainEntity: expect.objectContaining({ "@type": "Person", name: metadata.heading }),
+        })
+      );
+    }
+  }
+});
+
+test("preserves published case URLs and query strings with permanent locale-specific redirects", async ({
   request,
 }) => {
-  const sitemap = await (await request.get("/sitemap.xml")).text();
-  const paths = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(
-    (match) => new URL(match[1]!).pathname
-  );
-  expect(paths).toHaveLength(30);
-  for (const path of paths) {
-    const response = await request.get(path);
-    expect(response.status(), path).toBe(200);
-    expect(await response.text(), path).toMatch(
-      new RegExp(`<html[^>]+lang="${path.split("/")[1]}"`)
+  const moves = [
+    ["work/national-mercantile-exchange", "work/namex"],
+    ["work/lukoil-rnp-trading", "work/lukoilrnpt"],
+    ["work/kalashnikov-group", "work/kalashnikov"],
+    ["work/thomson-reuters", "work/thomsonreuters"],
+    ["projects/mad-burglar-cat", "projects/madburglarcat"],
+    ["activities/stroke-off", "activities/strokeoff"],
+    ["activities/svitya-website", "activities/svityacom"],
+  ];
+  for (const lang of ["en", "ru"]) {
+    for (const [previous, current] of moves) {
+      const response = await request.get(`/${lang}/${previous}?ref=archive`, { maxRedirects: 0 });
+      expect(response.status(), response.url()).toBe(308);
+      expect(response.headers().location).toBe(`/${lang}/${current}?ref=archive`);
+      expect((await request.head(`/${lang}/${current}`, { maxRedirects: 0 })).status()).toBe(200);
+    }
+    const missing = await request.get(`/${lang}/work/missing-case`, { maxRedirects: 0 });
+    expect(missing.status()).toBe(404);
+    expect(await missing.text()).toMatch(/<meta[^>]+content="noindex/);
+  }
+});
+
+test("canonicalizes the host and fixed entry points while allowing locale negotiation", async ({
+  request,
+}) => {
+  for (const path of ["/", "/ru/about", "/materials/projects/mappngo/faq-en.pdf", "/sitemap.xml"]) {
+    const response = await request.get(`${path}?ref=shared`, {
+      headers: { host: "www.svitya.com" },
+      maxRedirects: 0,
+    });
+    expect(response.status(), path).toBe(308);
+    expect(new URL(response.headers().location!).href).toBe(`https://svitya.com${path}?ref=shared`);
+  }
+  for (const [from, to] of [
+    ["/ru", "/ru/about"],
+    ["/en", "/en/about"],
+    ["/index.html", "/"],
+  ]) {
+    const response = await request.get(`${from}?ref=archive`, { maxRedirects: 0 });
+    expect(response.status()).toBe(308);
+    expect(response.headers().location).toBe(`${to}?ref=archive`);
+  }
+  for (const lang of ["ru", "en"]) {
+    for (const [from, section] of [
+      ["/", "about"],
+      ["/projects", "projects"],
+    ]) {
+      const response = await request.get(`${from}?ref=a&ref=b&empty=`, {
+        headers: { "accept-language": lang },
+        maxRedirects: 0,
+      });
+      expect(response.status()).toBe(307);
+      expect(response.headers().location).toBe(`/${lang}/${section}?ref=a&ref=b&empty=`);
+    }
+  }
+});
+
+test("keeps historical image embeds and declares the preferred copies of duplicate PDFs", async ({
+  request,
+}) => {
+  const base = "/materials/activities/strokeoff";
+  const alias = await request.head(`${base}/first-banch.png`, { maxRedirects: 0 });
+  expect(alias.status()).toBe(308);
+  expect(alias.headers().location).toBe(`${base}/first-batch.png`);
+  const image = await request.head(`${base}/first-batch.png`);
+  expect(image.status()).toBe(200);
+  expect(image.headers()["content-type"]).toBe("image/png");
+  for (const pdf of [
+    "madburglarcat/catalog.pdf",
+    "mappngo/final-test-screens.pdf",
+    "mappngo/final-test-screens-en.pdf",
+  ]) {
+    const original = await request.head(`/materials/originals/projects/${pdf}`);
+    expect(original.status()).toBe(200);
+    expect(original.headers().link).toBe(
+      `<https://svitya.com/materials/projects/${pdf}>; rel="canonical"`
     );
+    expect(original.headers()["content-disposition"]).toContain("filename*=");
+  }
+});
+
+test("opens bookmarked section fragments in the selected language", async ({ page }) => {
+  for (const lang of ["en", "ru"]) {
+    for (const [hash, section] of [
+      ["workExp", "work"],
+      ["projectsExp", "projects"],
+      ["otherExp", "activities"],
+      ["/work", "work"],
+    ]) {
+      await page.goto(`/${lang}#${hash}`);
+      await expect(page).toHaveURL(`${origin}/${lang}/${section}`);
+    }
   }
 });
 
@@ -113,14 +261,14 @@ for (const width of [1280, 390]) {
       await page.goto("/en/about");
       const originalHeading = await page.locator("main h1").textContent();
       await expect(page.locator("main > div")).toHaveCSS("opacity", "1");
-      const menu = page.locator('button[aria-controls="app-nav-list"]');
+      const menu = page.locator('summary[aria-controls="app-nav-list"]');
       if (width < 769) await menu.click();
       await page.locator('nav a[href="/en/work"]').click();
       await expect(page.locator("main")).toHaveAttribute("aria-busy", "true");
       await expect(page.locator("main h1")).toHaveText(originalHeading!);
       await expect(page.locator("main > div")).toHaveCSS("opacity", "1");
       await expect(page.locator('nav a[href="/en/about"]')).toHaveAttribute("aria-current", "page");
-      if (width < 769) await expect(menu).toHaveAttribute("aria-expanded", "true");
+      if (width < 769) await expect(page.locator("header details")).toHaveJSProperty("open", true);
       release();
       await expect(page).toHaveURL(/\/en\/work$/);
       await expect(page.locator('nav a[href="/en/work"]')).toHaveAttribute("aria-current", "page");
@@ -131,10 +279,10 @@ for (const width of [1280, 390]) {
         "none"
       );
       if (width < 769) {
-        await expect(menu).toHaveAttribute("aria-expanded", "false");
+        await expect(page.locator("header details")).toHaveJSProperty("open", false);
         await page.goBack();
         await expect(page).toHaveURL(/\/en\/about$/);
-        await expect(menu).toHaveAttribute("aria-expanded", "false");
+        await expect(page.locator("header details")).toHaveJSProperty("open", false);
       }
     } finally {
       release();

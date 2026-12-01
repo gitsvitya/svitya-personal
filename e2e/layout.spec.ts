@@ -83,11 +83,11 @@ for (const width of [320, 375, 641, 961, 1101, 1280]) {
         const path = `/${language}/${section}`;
         if (section === "work") await page.goto(path);
         else {
-          const menu = page.locator('button[aria-controls="app-nav-list"]');
+          const menu = page.locator('summary[aria-controls="app-nav-list"]');
           if (await menu.isVisible()) {
-            await expect(menu).toHaveAttribute("aria-expanded", "false");
+            await expect(page.locator("header details")).toHaveJSProperty("open", false);
             await menu.click();
-            await expect(menu).toHaveAttribute("aria-expanded", "true");
+            await expect(page.locator("header details")).toHaveJSProperty("open", true);
             await expect(page.locator("#app-nav-list")).toHaveCSS("opacity", "1");
           }
           await page.locator(`nav a[href="${path}"]`).click();

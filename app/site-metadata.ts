@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { getTranslations } from "../src/content/ui-text";
-import { BASE_URL } from "./site";
+import { BASE_URL } from "./site.mjs";
 
 const aboutCopy = getTranslations("ru").about;
 

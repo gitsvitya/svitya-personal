@@ -187,7 +187,7 @@ for (const language of ["ru", "en"]) {
           const returns = page.locator(`main a[href="/${language}/${section}"]`);
           await expect(returns).toHaveCount(1);
           await expect(returns).toHaveAccessibleName(
-            language === "ru" ? /^Вернуться к разделу: / : /^Back to section: /
+            await returns.locator("span:not([aria-hidden])").innerText()
           );
           await expect(returns).toHaveCSS("border-width", "1px");
           await expect(returns).toHaveCSS("border-style", "solid");

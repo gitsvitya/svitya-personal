@@ -112,6 +112,11 @@ HTTPS traffic to that address through its reverse proxy. Adjust `HOSTNAME` and `
 the hosting provider's requirements. Verify `/ru/about`, `/en/about`, a material download,
 and an unknown URL returning 404 before switching traffic to the new release.
 
+Forward the original Host header so the application can redirect `www.svitya.com` to
+`svitya.com`. When renaming a published case, add its old slug to the permanent redirects
+in `next.config.mjs` for both languages. The sitemap omits modification dates until
+per-page content dates are available.
+
 ## Download files
 
 `src/content/downloads.json` records each public file's download name and byte size. An
