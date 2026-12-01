@@ -2,6 +2,8 @@ import madBurglarCatLogo from "../../images/portfolio/projects/madburglarcat/log
 import madBurglarCatOrderProcessPreview from "../../images/portfolio/projects/madburglarcat/materials/order-process-preview.png";
 import madBurglarCatSalesSummaryPreview from "../../images/portfolio/projects/madburglarcat/materials/sales-summary-preview.png";
 import madBurglarCatCatalogPreview from "../../images/portfolio/projects/madburglarcat/materials/catalog-preview.png";
+import madBurglarCatProductRangePreview from "../../images/portfolio/projects/madburglarcat/materials/product-range-preview.png";
+import madBurglarCatProductRangeEnPreview from "../../images/portfolio/projects/madburglarcat/materials/product-range-en-preview.png";
 import madBurglarCatProductPreview from "../../images/portfolio/projects/madburglarcat/materials/everything-is-fine-preview.png";
 import madBurglarCatCheckoutPreview from "../../images/portfolio/projects/madburglarcat/materials/everything-is-fine-checkout-preview.png";
 import madBurglarCatTrademarkPreview from "../../images/portfolio/projects/madburglarcat/materials/trademark-certificate-1222341-preview.png";
@@ -70,6 +72,24 @@ export const PROJECT_COMPANIES = {
           description: {
             ru: "Каталог изделий, ссылка для индивидуального заказа и отзывы покупателей.",
             en: "A product catalog, a link for custom orders and customer reviews. PDF in Russian.",
+          },
+        },
+        {
+          type: "image",
+          assets: {
+            ru: {
+              previewSrc: madBurglarCatProductRangePreview,
+              fullImageSrc: "/materials/projects/madburglarcat/product-range.png",
+            },
+            en: {
+              previewSrc: madBurglarCatProductRangeEnPreview,
+              fullImageSrc: "/materials/projects/madburglarcat/product-range-en.png",
+            },
+          },
+          title: { ru: "Товарная сетка", en: "Product range" },
+          description: {
+            ru: "Футболки, полотенца и аксессуары Mad Burglar Cat. На фотографиях видны принты и расцветки, рядом указаны размеры футболок и полотенец.",
+            en: "T-shirts, towels and accessories by Mad Burglar Cat, with photos of the prints and colors and sizes for the T-shirts and towels.",
           },
         },
         {

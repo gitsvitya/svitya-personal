@@ -228,9 +228,11 @@ describe("portfolio content", () => {
         for (const material of company.materials!.items) {
           if (material.type === "image") {
             expect(id).toBe("MBC");
-            expect(material.fullImageSrc).toBe(
-              "/materials/projects/madburglarcat/order-process.png"
-            );
+            const rangeFile = language === "ru" ? "product-range.png" : "product-range-en.png";
+            expect([
+              `/materials/projects/madburglarcat/${rangeFile}`,
+              "/materials/projects/madburglarcat/order-process.png",
+            ]).toContain(material.fullImageSrc);
           } else {
             expect(material.type).toBe("document");
             expect(material.url).toBeUndefined();

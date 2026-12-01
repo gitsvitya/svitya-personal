@@ -426,43 +426,43 @@ for (const language of ["ru", "en"] as const) {
     });
   });
 
-  test(`provides the documents, sales infographic and order diagram in the ${language} Mad Burglar Cat gallery`, async ({
+  test(`opens the materials and downloads the localized product range in the ${language} Mad Burglar Cat gallery`, async ({
     context,
     page,
     request,
     baseURL,
+    browserName,
   }, testInfo) => {
-    const pages = [
-      ["catalog", undefined],
-      ["everything-is-fine", undefined],
-      ["everything-is-fine-checkout", undefined],
-      ["trademark-certificate-1222341", undefined],
-      ["sales-summary", undefined],
-    ] as const;
+    const productRange = language === "ru" ? "product-range.png" : "product-range-en.png";
+    const files = [
+      "catalog.pdf",
+      productRange,
+      "everything-is-fine.pdf",
+      "everything-is-fine-checkout.pdf",
+      "trademark-certificate-1222341.pdf",
+      "sales-summary.pdf",
+      "order-process.png",
+    ];
     await context.addCookies([{ name: "cookie_notice_closed", value: "1", url: baseURL! }]);
     await page.goto(`/${language}/projects/madburglarcat`);
     await expect(page.locator('main a[href^="https://madburglarcat.ru"]')).toHaveCount(0);
     const previews = page.locator('main a[href^="/materials/projects/madburglarcat/"]');
-    const materialCount = pages.length + 1;
-    await expect(previews).toHaveCount(materialCount);
+    await expect(previews).toHaveCount(files.length);
     await expect(previews.last()).toHaveAttribute("href", orderDiagram);
     await previews.first().click();
     const dialog = page.getByRole("dialog");
-    for (const [index, [slug, sourceUrl]] of pages.entries()) {
-      const href = `/materials/projects/madburglarcat/${slug}.pdf`;
-      for (const [actionIndex, label] of labels[language].entries()) {
-        const target = actionIndex === 2 ? sourceUrl : href;
-        if (target) {
-          await expect(materialActionLink(dialog, label)).toHaveAttribute("href", target);
-        } else {
-          await expect(materialActionLink(dialog, label)).toHaveCount(0);
-          await expect(dialog.getByRole("button", { name: label, exact: true })).toHaveCount(0);
-        }
-      }
-      await expect(dialog.locator(".button-control")).toHaveCount(sourceUrl ? 3 : 2);
+    for (const [index, file] of files.entries()) {
+      const href = `/materials/projects/madburglarcat/${file}`;
+      const [downloadLabel, openLabel, sourceLabel] = labels[language];
+      const downloadLink = materialActionLink(dialog, downloadLabel);
+      await expect(downloadLink).toHaveAttribute("href", href);
+      await expect(materialActionLink(dialog, openLabel)).toHaveAttribute("href", href);
+      await expect(materialActionLink(dialog, sourceLabel)).toHaveCount(0);
+      await expect(dialog.getByRole("button", { name: sourceLabel, exact: true })).toHaveCount(0);
+      await expect(dialog.locator(".button-control")).toHaveCount(2);
       await expect(dialog.getByRole("button", { disabled: true })).toHaveCount(0);
       await expect(dialog.locator('[aria-live="polite"]')).toHaveText(
-        `${index + 1} / ${materialCount}`
+        `${index + 1} / ${files.length}`
       );
       await expect
         .poll(() =>
@@ -471,17 +471,34 @@ for (const language of ["ru", "en"] as const) {
             .evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)
         )
         .toBe(true);
-      const pdf = await request.get(href);
-      expect(pdf.status()).toBe(200);
-      expect(pdf.headers()["content-type"]).toContain("application/pdf");
-      expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
-      if (slug === "everything-is-fine-checkout") {
+      const response = await request.get(href);
+      expect(response.status()).toBe(200);
+      if (file.endsWith(".pdf")) {
+        expect(response.headers()["content-type"]).toContain("application/pdf");
+        expect((await response.body()).subarray(0, 5).toString()).toBe("%PDF-");
+      } else {
+        expect(response.headers()["content-type"]).toContain("image/png");
+      }
+      if (file === productRange) {
+        await expect(dialog).toHaveAccessibleName(
+          language === "ru" ? "Товарная сетка" : "Product range"
+        );
+        await expect(dialog.locator("img")).toHaveAttribute("src", href);
+        const downloadPromise = page.waitForEvent("download");
+        await downloadLink.click();
+        const download = await downloadPromise;
+        expectSuggestedFilename(download, getDownloadFilename(href), browserName);
+        const downloaded = await readFile((await download.path())!);
+        expect(downloaded.equals(await readFile(join(process.cwd(), "public", href)))).toBe(true);
+        await download.delete();
+      }
+      if (file === "everything-is-fine-checkout.pdf") {
         await expect(dialog.locator("p")).toContainText(language === "ru" ? "СДЭК" : "CDEK");
         await dialog.screenshot({
           path: testInfo.outputPath("madburglarcat-checkout-material.png"),
         });
       }
-      if (slug === "trademark-certificate-1222341") {
+      if (file === "trademark-certificate-1222341.pdf") {
         await expect(dialog).toHaveAccessibleName(
           language === "ru" ? "Свидетельство на товарный знак" : "Trademark certificate"
         );
@@ -517,7 +534,7 @@ for (const language of ["ru", "en"] as const) {
         });
         await page.setViewportSize({ width: 1280, height: 720 });
       }
-      if (slug === "sales-summary") {
+      if (file === "sales-summary.pdf") {
         await expect(dialog).toHaveAccessibleName(
           language === "ru" ? "Итоги продаж за 2024–2026 годы" : "Sales summary, 2024–2026"
         );
@@ -540,7 +557,7 @@ for (const language of ["ru", "en"] as const) {
         );
         await download.delete();
       }
-      if (index < pages.length - 1) await page.keyboard.press("ArrowRight");
+      if (index < files.length - 1) await page.keyboard.press("ArrowRight");
     }
     await page.keyboard.press("Escape");
     await expect(dialog).not.toBeVisible();

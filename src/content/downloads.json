@@ -91,6 +91,14 @@
       "jpegQuality": 95
     }
   },
+  "/materials/projects/madburglarcat/product-range.png": {
+    "filename": "Мэд Бёрглар Кэт - Товарная сетка - Русский.png",
+    "sizeBytes": 1701991
+  },
+  "/materials/projects/madburglarcat/product-range-en.png": {
+    "filename": "Мэд Бёрглар Кэт - Товарная сетка - Английский.png",
+    "sizeBytes": 1695135
+  },
   "/materials/projects/madburglarcat/everything-is-fine.pdf": {
     "filename": "Мэд Бёрглар Кэт - Карточка товара - Русский.pdf",
     "sizeBytes": 4738058
