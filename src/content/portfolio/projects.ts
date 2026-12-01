@@ -1,11 +1,11 @@
 import madBurglarCatLogo from "../../images/portfolio/projects/madburglarcat/logo.png";
 import madBurglarCatOrderProcessPreview from "../../images/portfolio/projects/madburglarcat/materials/order-process-preview.png";
+import madBurglarCatOrderProcessEnPreview from "../../images/portfolio/projects/madburglarcat/materials/order-process-en-preview.png";
 import madBurglarCatSalesSummaryPreview from "../../images/portfolio/projects/madburglarcat/materials/sales-summary-preview.png";
-import madBurglarCatCatalogPreview from "../../images/portfolio/projects/madburglarcat/materials/catalog-preview.png";
+import madBurglarCatSalesSummaryEnPreview from "../../images/portfolio/projects/madburglarcat/materials/sales-summary-en-preview.png";
 import madBurglarCatProductRangePreview from "../../images/portfolio/projects/madburglarcat/materials/product-range-preview.png";
 import madBurglarCatProductRangeEnPreview from "../../images/portfolio/projects/madburglarcat/materials/product-range-en-preview.png";
-import madBurglarCatProductPreview from "../../images/portfolio/projects/madburglarcat/materials/everything-is-fine-preview.png";
-import madBurglarCatCheckoutPreview from "../../images/portfolio/projects/madburglarcat/materials/everything-is-fine-checkout-preview.png";
+import madBurglarCatStoreDesignPreview from "../../images/portfolio/projects/madburglarcat/materials/store-design-preview.png";
 import madBurglarCatTrademarkPreview from "../../images/portfolio/projects/madburglarcat/materials/trademark-certificate-1222341-preview.png";
 import mappngoLogo from "../../images/portfolio/projects/mappngo/logo.png";
 import mappngoScreensPreview from "../../images/portfolio/projects/mappngo/materials/final-test-screens-preview.png";
@@ -22,18 +22,14 @@ import veniviProjectResultsPreview from "../../images/portfolio/projects/venivi/
 import type { CompanyId } from "../../types/domain";
 import type { CompanyRecord } from "./types";
 
-const madBurglarCatOrderProcessAssets = {
-  previewSrc: madBurglarCatOrderProcessPreview,
-  fullImageSrc: "/materials/projects/madburglarcat/order-process.png",
+const madBurglarCatStoreDesignAssets = {
+  previewSrc: madBurglarCatStoreDesignPreview,
+  fullImageSrc: madBurglarCatStoreDesignPreview,
+  url: "https://www.figma.com/design/WRjTYVLXG4GVMLZI5dN1Pj/?node-id=2-2",
 };
 
 const madBurglarCatSalesSummaryImage = "/materials/projects/madburglarcat/sales-summary.png";
-const madBurglarCatSalesSummaryAssets = {
-  previewSrc: madBurglarCatSalesSummaryPreview,
-  fullImageSrc: madBurglarCatSalesSummaryImage,
-  fileSrc: "/materials/projects/madburglarcat/sales-summary.pdf",
-  imageDownloadSrc: madBurglarCatSalesSummaryImage,
-};
+const madBurglarCatSalesSummaryEnImage = "/materials/projects/madburglarcat/sales-summary-en.png";
 
 const veniviProjectResultsAssets = {
   previewSrc: veniviProjectResultsPreview,
@@ -55,23 +51,25 @@ export const PROJECT_COMPANIES = {
           type: "document",
           assets: {
             ru: {
-              previewSrc: madBurglarCatCatalogPreview,
-              fullImageSrc: madBurglarCatCatalogPreview,
-              fileSrc: "/materials/projects/madburglarcat/catalog.pdf",
+              previewSrc: madBurglarCatSalesSummaryPreview,
+              fullImageSrc: madBurglarCatSalesSummaryImage,
+              fileSrc: "/materials/projects/madburglarcat/sales-summary.pdf",
+              imageDownloadSrc: madBurglarCatSalesSummaryImage,
             },
             en: {
-              previewSrc: madBurglarCatCatalogPreview,
-              fullImageSrc: madBurglarCatCatalogPreview,
-              fileSrc: "/materials/projects/madburglarcat/catalog.pdf",
+              previewSrc: madBurglarCatSalesSummaryEnPreview,
+              fullImageSrc: madBurglarCatSalesSummaryEnImage,
+              fileSrc: "/materials/projects/madburglarcat/sales-summary-en.pdf",
+              imageDownloadSrc: madBurglarCatSalesSummaryEnImage,
             },
           },
           title: {
-            ru: "Каталог товаров",
-            en: "Product catalog",
+            ru: "Итоги продаж за 2024–2026 годы",
+            en: "Sales summary, 2024–2026",
           },
           description: {
-            ru: "Каталог изделий, ссылка для индивидуального заказа и отзывы покупателей.",
-            en: "A product catalog, a link for custom orders and customer reviews. PDF in Russian.",
+            ru: "Инфографика о покупателях, самых популярных товарах, способах доставки и доле возвратов. Средний чек приведён как оценка.",
+            en: "An infographic about the shop’s customers, bestsellers, delivery methods and return rate. The average order value is an estimate.",
           },
         },
         {
@@ -93,49 +91,33 @@ export const PROJECT_COMPANIES = {
           },
         },
         {
-          type: "document",
+          type: "image",
           assets: {
             ru: {
-              previewSrc: madBurglarCatProductPreview,
-              fullImageSrc: madBurglarCatProductPreview,
-              fileSrc: "/materials/projects/madburglarcat/everything-is-fine.pdf",
+              previewSrc: madBurglarCatOrderProcessPreview,
+              fullImageSrc: "/materials/projects/madburglarcat/order-process.png",
             },
             en: {
-              previewSrc: madBurglarCatProductPreview,
-              fullImageSrc: madBurglarCatProductPreview,
-              fileSrc: "/materials/projects/madburglarcat/everything-is-fine.pdf",
+              previewSrc: madBurglarCatOrderProcessEnPreview,
+              fullImageSrc: "/materials/projects/madburglarcat/order-process-en.png",
             },
           },
           title: {
-            ru: "Карточка товара",
-            en: "Product page",
+            ru: "BPMN-модель процессов Mad Burglar Cat",
+            en: "BPMN model of Mad Burglar Cat’s operations",
           },
           description: {
-            ru: "Страница изделия с описанием, размерной сеткой, сроком изготовления и рекомендациями по уходу. Здесь можно выбрать размер и перейти к заказу.",
-            en: "A product page with a description, size chart, production time and care instructions, plus size selection and a link to checkout. PDF in Russian.",
+            ru: "Схема показывает, как команда запускала новые изделия и выполняла заказы. По ней можно проследить действия покупателя, магазина, платёжного сервиса и СДЭК от выбора модели до вручения посылки.",
+            en: "The model shows how the team launched new products and fulfilled orders. It maps the roles of the customer, shop, payment provider and CDEK from product selection to delivery.",
           },
         },
         {
-          type: "document",
-          assets: {
-            ru: {
-              previewSrc: madBurglarCatCheckoutPreview,
-              fullImageSrc: madBurglarCatCheckoutPreview,
-              fileSrc: "/materials/projects/madburglarcat/everything-is-fine-checkout.pdf",
-            },
-            en: {
-              previewSrc: madBurglarCatCheckoutPreview,
-              fullImageSrc: madBurglarCatCheckoutPreview,
-              fileSrc: "/materials/projects/madburglarcat/everything-is-fine-checkout.pdf",
-            },
-          },
-          title: {
-            ru: "Оформление заказа",
-            en: "Checkout",
-          },
+          type: "link",
+          assets: { ru: madBurglarCatStoreDesignAssets, en: madBurglarCatStoreDesignAssets },
+          title: { ru: "Дизайн сайта в Figma", en: "Website design in Figma" },
           description: {
-            ru: "Пример оформления заказа: параметры изделия, данные получателя, комментарий и промокод. Доставка рассчитывалась по тарифам СДЭК с учётом способа доставки, количества изделий и адреса или пункта выдачи. Оплата картой и через Систему быстрых платежей (СБП) проходила через ЮКассу.",
-            en: "A checkout example with product options, recipient details, a comment field and a promo code. Delivery costs were calculated using CDEK rates, based on the delivery method, number of items and address or pickup point. YooKassa handled card payments and payments through Russia’s Faster Payments System (SBP). PDF in Russian.",
+            ru: "Макет адаптивного сайта в Figma (Desktop, Tablet, Mobile).",
+            en: "Responsive website design in Figma for desktop, tablet and mobile.",
           },
         },
         {
@@ -159,30 +141,6 @@ export const PROJECT_COMPANIES = {
           description: {
             ru: "Свидетельство Роспатента о регистрации товарного знака Mad Burglar Cat.",
             en: "The Rospatent certificate for the Mad Burglar Cat trademark registration. PDF in Russian.",
-          },
-        },
-        {
-          type: "document",
-          assets: { ru: madBurglarCatSalesSummaryAssets, en: madBurglarCatSalesSummaryAssets },
-          title: {
-            ru: "Итоги продаж за 2024–2026 годы",
-            en: "Sales summary, 2024–2026",
-          },
-          description: {
-            ru: "Инфографика о покупателях, самых популярных товарах, способах доставки и доле возвратов. Средний чек приведён как оценка.",
-            en: "An infographic about the shop’s customers, bestsellers, delivery methods and return rate. The average order value is an estimate. In Russian.",
-          },
-        },
-        {
-          type: "image",
-          assets: { ru: madBurglarCatOrderProcessAssets, en: madBurglarCatOrderProcessAssets },
-          title: {
-            ru: "BPMN-модель процессов Mad Burglar Cat",
-            en: "BPMN model of Mad Burglar Cat’s operations",
-          },
-          description: {
-            ru: "Схема показывает, как команда запускала новые изделия и выполняла заказы. По ней можно проследить действия покупателя, магазина, платёжного сервиса и СДЭК от выбора модели до вручения посылки.",
-            en: "The model shows how the team launched new products and fulfilled orders. It maps the roles of the customer, shop, payment provider and CDEK from product selection to delivery. Diagram in Russian.",
           },
         },
       ],

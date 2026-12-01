@@ -219,7 +219,7 @@ describe("portfolio content", () => {
     }
   });
 
-  it("keeps Mad Burglar Cat and MappNgo materials available without external site links", () => {
+  it("keeps retired storefront links out of the Mad Burglar Cat and MappNgo galleries", () => {
     for (const id of ["MBC", "MNG"] as const) {
       for (const language of LANGUAGES) {
         const company = getLocalizedCompany(id, language);
@@ -228,14 +228,19 @@ describe("portfolio content", () => {
         for (const material of company.materials!.items) {
           if (material.type === "image") {
             expect(id).toBe("MBC");
-            const rangeFile = language === "ru" ? "product-range.png" : "product-range-en.png";
+            const suffix = language === "en" ? "-en" : "";
             expect([
-              `/materials/projects/madburglarcat/${rangeFile}`,
-              "/materials/projects/madburglarcat/order-process.png",
+              `/materials/projects/madburglarcat/product-range${suffix}.png`,
+              `/materials/projects/madburglarcat/order-process${suffix}.png`,
             ]).toContain(material.fullImageSrc);
+          } else if (material.url) {
+            expect(id).toBe("MBC");
+            expect(material.type).toBe("link");
+            expect(material.url).toBe(
+              "https://www.figma.com/design/WRjTYVLXG4GVMLZI5dN1Pj/?node-id=2-2"
+            );
           } else {
             expect(material.type).toBe("document");
-            expect(material.url).toBeUndefined();
           }
         }
       }

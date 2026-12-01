@@ -5,9 +5,7 @@ import { join } from "node:path";
 import { getDownloadFilename } from "../src/utils/downloads";
 import { expectSuggestedFilename } from "./helpers/downloads";
 
-const orderDiagram = "/materials/projects/madburglarcat/order-process.png";
-
-const materials = [
+const materialExamples = [
   {
     type: "document",
     path: "work/cheminsight",
@@ -38,15 +36,16 @@ const materials = [
   },
   {
     type: "website",
-    path: "projects/madburglarcat",
-    href: "/materials/projects/madburglarcat/catalog.pdf",
-    title: { ru: "Каталог товаров", en: "Product catalog" },
+    path: "projects/venivi",
+    href: "/materials/projects/venivi/retro-homepage.pdf",
+    title: { ru: "Главная страница сайта", en: "Website homepage" },
     active: [true, true, false],
   },
   {
     type: "diagram",
     path: "projects/madburglarcat",
-    href: orderDiagram,
+    href: "/materials/projects/madburglarcat/order-process.png",
+    enHref: "/materials/projects/madburglarcat/order-process-en.png",
     title: {
       ru: "BPMN-модель процессов Mad Burglar Cat",
       en: "BPMN model of Mad Burglar Cat’s operations",
@@ -192,6 +191,11 @@ async function measureModalLayout(dialog: Locator) {
 }
 
 for (const language of ["ru", "en"] as const) {
+  const materials = materialExamples.map((material) => ({
+    ...material,
+    href: language === "en" && "enHref" in material ? material.enHref : material.href,
+  }));
+
   test(`provides four ${language} MappNgo materials with matching images and PDFs without external links`, async ({
     context,
     page,
@@ -426,33 +430,64 @@ for (const language of ["ru", "en"] as const) {
     });
   });
 
-  test(`opens the materials and downloads the localized product range in the ${language} Mad Burglar Cat gallery`, async ({
+  test(`switches language and opens the localized materials in the ${language} Mad Burglar Cat gallery`, async ({
     context,
     page,
     request,
     baseURL,
     browserName,
   }, testInfo) => {
-    const productRange = language === "ru" ? "product-range.png" : "product-range-en.png";
-    const files = [
-      "catalog.pdf",
+    const suffix = language === "en" ? "-en" : "";
+    const salesSummary = `sales-summary${suffix}.pdf`;
+    const productRange = `product-range${suffix}.png`;
+    const orderProcess = `order-process${suffix}.png`;
+    const designUrl = "https://www.figma.com/design/WRjTYVLXG4GVMLZI5dN1Pj/?node-id=2-2";
+    const materials = [
+      salesSummary,
       productRange,
-      "everything-is-fine.pdf",
-      "everything-is-fine-checkout.pdf",
+      orderProcess,
+      designUrl,
       "trademark-certificate-1222341.pdf",
-      "sales-summary.pdf",
-      "order-process.png",
     ];
     await context.addCookies([{ name: "cookie_notice_closed", value: "1", url: baseURL! }]);
-    await page.goto(`/${language}/projects/madburglarcat`);
+    await page.goto(`/${language === "en" ? "ru" : "en"}/projects/madburglarcat`);
+    await page.locator(`header a[lang="${language}"]`).click();
+    await expect(page).toHaveURL(`/${language}/projects/madburglarcat`);
     await expect(page.locator('main a[href^="https://madburglarcat.ru"]')).toHaveCount(0);
-    const previews = page.locator('main a[href^="/materials/projects/madburglarcat/"]');
-    await expect(previews).toHaveCount(files.length);
-    await expect(previews.last()).toHaveAttribute("href", orderDiagram);
+    const gallery = page.locator('section[aria-labelledby="company-materials-title"]');
+    const previews = gallery.getByRole("link");
+    const materialCount = materials.length;
+    await expect(previews).toHaveCount(materialCount);
     await previews.first().click();
     const dialog = page.getByRole("dialog");
-    for (const [index, file] of files.entries()) {
+    for (const [index, file] of materials.entries()) {
+      if (index > 0) await page.keyboard.press("ArrowRight");
+      const preview = previews.nth(index);
+      await expect(dialog.locator('[aria-live="polite"]')).toHaveText(
+        `${index + 1} / ${materialCount}`
+      );
+      if (file === designUrl) {
+        const designTitle = language === "ru" ? "Дизайн сайта в Figma" : "Website design in Figma";
+        await expect(preview).toHaveAttribute("href", designUrl);
+        await expect(preview.locator("img")).toHaveAttribute("src", /store-design-preview/);
+        await expect(dialog).toHaveAccessibleName(designTitle);
+        await expect(dialog.locator("img")).toHaveAttribute("src", /store-design-preview/);
+        await expect(dialog.locator(".button-control")).toHaveCount(1);
+        const designLink = materialActionLink(dialog, labels[language][1]);
+        await expect(designLink).toHaveAttribute("href", designUrl);
+        await expect(designLink).toHaveAttribute("target", "_blank");
+        await context.route(designUrl, (route) =>
+          route.fulfill({ contentType: "text/html", body: "" })
+        );
+        const popupPromise = page.waitForEvent("popup");
+        await designLink.click();
+        const popup = await popupPromise;
+        await expect(popup).toHaveURL(designUrl);
+        await popup.close();
+        continue;
+      }
       const href = `/materials/projects/madburglarcat/${file}`;
+      await expect(preview).toHaveAttribute("href", href);
       const [downloadLabel, openLabel, sourceLabel] = labels[language];
       const downloadLink = materialActionLink(dialog, downloadLabel);
       await expect(downloadLink).toHaveAttribute("href", href);
@@ -461,9 +496,6 @@ for (const language of ["ru", "en"] as const) {
       await expect(dialog.getByRole("button", { name: sourceLabel, exact: true })).toHaveCount(0);
       await expect(dialog.locator(".button-control")).toHaveCount(2);
       await expect(dialog.getByRole("button", { disabled: true })).toHaveCount(0);
-      await expect(dialog.locator('[aria-live="polite"]')).toHaveText(
-        `${index + 1} / ${files.length}`
-      );
       await expect
         .poll(() =>
           dialog
@@ -479,11 +511,21 @@ for (const language of ["ru", "en"] as const) {
       } else {
         expect(response.headers()["content-type"]).toContain("image/png");
       }
+      if (file === salesSummary || file === orderProcess || file === productRange) {
+        const basename = file.slice(0, -4);
+        await expect(preview.locator("img")).toHaveAttribute(
+          "src",
+          new RegExp(`${basename}-preview`)
+        );
+        await expect(dialog.locator("img")).toHaveAttribute("src", new RegExp(`${basename}\\.png`));
+      }
       if (file === productRange) {
         await expect(dialog).toHaveAccessibleName(
           language === "ru" ? "Товарная сетка" : "Product range"
         );
         await expect(dialog.locator("img")).toHaveAttribute("src", href);
+      }
+      if (file === productRange || file === salesSummary) {
         const downloadPromise = page.waitForEvent("download");
         await downloadLink.click();
         const download = await downloadPromise;
@@ -491,12 +533,6 @@ for (const language of ["ru", "en"] as const) {
         const downloaded = await readFile((await download.path())!);
         expect(downloaded.equals(await readFile(join(process.cwd(), "public", href)))).toBe(true);
         await download.delete();
-      }
-      if (file === "everything-is-fine-checkout.pdf") {
-        await expect(dialog.locator("p")).toContainText(language === "ru" ? "СДЭК" : "CDEK");
-        await dialog.screenshot({
-          path: testInfo.outputPath("madburglarcat-checkout-material.png"),
-        });
       }
       if (file === "trademark-certificate-1222341.pdf") {
         await expect(dialog).toHaveAccessibleName(
@@ -534,7 +570,7 @@ for (const language of ["ru", "en"] as const) {
         });
         await page.setViewportSize({ width: 1280, height: 720 });
       }
-      if (file === "sales-summary.pdf") {
+      if (file === salesSummary) {
         await expect(dialog).toHaveAccessibleName(
           language === "ru" ? "Итоги продаж за 2024–2026 годы" : "Sales summary, 2024–2026"
         );
@@ -542,7 +578,7 @@ for (const language of ["ru", "en"] as const) {
           "target",
           "_blank"
         );
-        const imagePath = "/materials/projects/madburglarcat/sales-summary.png";
+        const imagePath = `/materials/projects/madburglarcat/sales-summary${suffix}.png`;
         const image = dialog.getByRole("link", {
           name: language === "ru" ? "Скачать изображение" : "Download image",
         });
@@ -557,7 +593,6 @@ for (const language of ["ru", "en"] as const) {
         );
         await download.delete();
       }
-      if (index < files.length - 1) await page.keyboard.press("ArrowRight");
     }
     await page.keyboard.press("Escape");
     await expect(dialog).not.toBeVisible();

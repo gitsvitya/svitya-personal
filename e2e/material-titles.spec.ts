@@ -27,7 +27,7 @@ for (const language of ["ru", "en"] as const) {
         await page.setViewportSize({ width, height: 900 });
         await page.evaluate(() => document.fonts.ready);
         const measurements = await page
-          .locator('main a[href^="/materials/"]')
+          .locator('section[aria-labelledby="company-materials-title"] article a')
           .evaluateAll((links) =>
             links.map((link) => {
               const arrow = link.querySelector('[aria-hidden="true"]')!;

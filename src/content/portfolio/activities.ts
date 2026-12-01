@@ -120,8 +120,8 @@ export const ACTIVITY_COMPANIES = {
             en: "svitya.com design",
           },
           description: {
-            ru: "Компактный макет сайта на русском и английском. В нём есть светлые экраны для компьютера и телефона, примеры подробных страниц и пометки о тёмной теме.",
-            en: "A compact bilingual design with light-theme desktop and mobile screens, sample detail pages, and notes on the dark theme.",
+            ru: "Макет адаптивного сайта в Figma (Desktop, Tablet, Mobile).",
+            en: "Responsive website design in Figma for desktop, tablet and mobile.",
           },
         },
       ],
