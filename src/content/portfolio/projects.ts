@@ -4,7 +4,6 @@ import madBurglarCatSalesSummaryPreview from "../../images/portfolio/projects/ma
 import madBurglarCatCatalogPreview from "../../images/portfolio/projects/madburglarcat/materials/catalog-preview.png";
 import madBurglarCatProductPreview from "../../images/portfolio/projects/madburglarcat/materials/everything-is-fine-preview.png";
 import madBurglarCatCheckoutPreview from "../../images/portfolio/projects/madburglarcat/materials/everything-is-fine-checkout-preview.png";
-import madBurglarCatSoldoutPreview from "../../images/portfolio/projects/madburglarcat/materials/soldout-preview.png";
 import madBurglarCatTrademarkPreview from "../../images/portfolio/projects/madburglarcat/materials/trademark-certificate-1222341-preview.png";
 import mappngoLogo from "../../images/portfolio/projects/mappngo/logo.png";
 import mappngoScreensPreview from "../../images/portfolio/projects/mappngo/materials/final-test-screens-preview.png";
@@ -117,29 +116,6 @@ export const PROJECT_COMPANIES = {
           description: {
             ru: "Пример оформления заказа: параметры изделия, данные получателя, комментарий и промокод. Доставка рассчитывалась по тарифам СДЭК с учётом способа доставки, количества изделий и адреса или пункта выдачи. Оплата картой и через Систему быстрых платежей (СБП) проходила через ЮКассу.",
             en: "A checkout example with product options, recipient details, a comment field and a promo code. Delivery costs were calculated using CDEK rates, based on the delivery method, number of items and address or pickup point. YooKassa handled card payments and payments through Russia’s Faster Payments System (SBP). PDF in Russian.",
-          },
-        },
-        {
-          type: "document",
-          assets: {
-            ru: {
-              previewSrc: madBurglarCatSoldoutPreview,
-              fullImageSrc: madBurglarCatSoldoutPreview,
-              fileSrc: "/materials/projects/madburglarcat/soldout.pdf",
-            },
-            en: {
-              previewSrc: madBurglarCatSoldoutPreview,
-              fullImageSrc: madBurglarCatSoldoutPreview,
-              fileSrc: "/materials/projects/madburglarcat/soldout.pdf",
-            },
-          },
-          title: {
-            ru: "Прошлые выпуски",
-            en: "Past releases",
-          },
-          description: {
-            ru: "Архив моделей прошлых выпусков. Изделия с пометкой SOLD больше недоступны для заказа.",
-            en: "An archive of designs from past releases. Items marked SOLD are no longer available to order. PDF in Russian.",
           },
         },
         {

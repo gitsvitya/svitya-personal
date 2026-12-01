@@ -436,7 +436,6 @@ for (const language of ["ru", "en"] as const) {
       ["catalog", undefined],
       ["everything-is-fine", undefined],
       ["everything-is-fine-checkout", undefined],
-      ["soldout", undefined],
       ["trademark-certificate-1222341", undefined],
       ["sales-summary", undefined],
     ] as const;
@@ -480,15 +479,6 @@ for (const language of ["ru", "en"] as const) {
         await expect(dialog.locator("p")).toContainText(language === "ru" ? "СДЭК" : "CDEK");
         await dialog.screenshot({
           path: testInfo.outputPath("madburglarcat-checkout-material.png"),
-        });
-      }
-      if (slug === "soldout") {
-        await expect(dialog).toHaveAccessibleName(
-          language === "ru" ? "Прошлые выпуски" : "Past releases"
-        );
-        await expect(dialog.locator("p")).toContainText("SOLD");
-        await dialog.screenshot({
-          path: testInfo.outputPath("madburglarcat-soldout-material.png"),
         });
       }
       if (slug === "trademark-certificate-1222341") {
