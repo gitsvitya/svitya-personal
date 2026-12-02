@@ -103,6 +103,31 @@ for (const section of Object.keys(catalogSlugs) as Catalog[]) {
     }
   }
 
+  test(`${section} vertically centers Russian Modern logos in their row`, async ({
+    context,
+    page,
+    baseURL,
+  }) => {
+    await context.addCookies([{ name: "theme", value: "rusmodern", url: baseURL! }]);
+    for (const width of [1440, 390]) {
+      await openCatalog(page, "ru", section, width);
+      await expect(page.locator("html")).toHaveAttribute("data-theme-style", "rusmodern");
+      const logos = page.locator(`main a[href^="/ru/${section}/"] img`);
+      await expect(logos).toHaveCount(catalogSlugs[section].length);
+      const offsets = await logos.evaluateAll(
+        (images, desktop) =>
+          images.map((image) => {
+            const row = desktop ? image.closest("a")! : image.parentElement!;
+            const bounds = row.getBoundingClientRect();
+            const logo = image.getBoundingClientRect();
+            return Math.abs((logo.top + logo.bottom - bounds.top - bounds.bottom) / 2);
+          }),
+        width > 1024
+      );
+      expect(Math.max(...offsets)).toBeLessThan(1);
+    }
+  });
+
   test(`${section} rows retain keyboard navigation to the correct story`, async ({ page }) => {
     await openCatalog(page, "en", section, 1440);
     const path = `/en/${section}/${catalogSlugs[section][1]!}`;

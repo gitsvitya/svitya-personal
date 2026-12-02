@@ -23,7 +23,9 @@ describe("terminal commands", () => {
         expect(executeCommand(example, language).kind).not.toBe("error");
       }
     }
-    expect(result.entries.find(({ name }) => name === "/clear")?.description).toContain("/clean");
+    expect(result.entries.find(({ name }) => name === "/clear")?.description).not.toContain(
+      "/clean"
+    );
     expect(executeCommand("  /HELP  CV  ", language)).toEqual(
       executeCommand("/help /cv", language)
     );
@@ -115,10 +117,15 @@ describe("terminal commands", () => {
   it("only clears on explicit request and reports unknown commands", () => {
     expect(executeCommand("  ", "ru")).toEqual({ kind: "empty" });
     expect(executeCommand("/CLEAR", "ru")).toEqual({ kind: "clear" });
-    expect(executeCommand("/clean", "ru")).toEqual({ kind: "clear" });
-    expect(executeCommand("/clean now", "en").kind).toBe("error");
-    expect(executeCommand("/help /clean", "ru")).toEqual(executeCommand("/help /clear", "ru"));
-    for (const input of ["clear", "clean", "set_theme 3", "/unknown", "/help unknown"]) {
+    for (const input of [
+      "clear",
+      "/clean",
+      "/clean now",
+      "/help /clean",
+      "set_theme 3",
+      "/unknown",
+      "/help unknown",
+    ]) {
       expect(executeCommand(input, "ru")).toMatchObject({
         kind: "error",
         text: expect.stringContaining("/help"),
@@ -131,6 +138,8 @@ describe("terminal command completion", () => {
   it.each([
     ["/SET_T", "/set_theme"],
     [" /he", " /help"],
+    ["/cl", "/clear"],
+    ["/clea", "/clear"],
   ])("completes %j to %j", (prefix, expected) => {
     expect(completeCommand(prefix)).toBe(expected);
   });
@@ -139,8 +148,7 @@ describe("terminal command completion", () => {
     "",
     "/",
     "/c",
-    "/cl",
-    "/clea",
+    "/clean",
     "set_t",
     "/set_theme",
     "/unknown",

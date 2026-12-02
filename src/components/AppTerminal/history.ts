@@ -47,11 +47,13 @@ function readHistory(): TerminalHistory {
       for (const item of saved.slice(-LIMIT)) {
         if (!item || typeof item.input !== "string" || item.input.length > MAX_INPUT) continue;
         if (item.language !== "ru" && item.language !== "en") continue;
-        const input: string =
-          current === null ? item.input.replace(/^set_theme(?=\s|$)/i, "/set_theme") : item.input;
+        let input: string = item.input;
+        if (current === null) input = input.replace(/^set_theme(?=\s|$)/i, "/set_theme");
+        // Keep an old successful clear usable from the keyboard history.
+        if (item.clearedScreen === true && input.toLowerCase() === "/clean") input = "/clear";
         let result = executeCommand(input, item.language);
         if (result.kind === "empty") continue;
-        // An unrecognized /clean in an older session never cleared its output.
+        // Only restore a cleared screen when its original submission recorded it.
         if (result.kind === "clear" && item.clearedScreen !== true)
           result = unknownCommand(item.language);
         history = appendCommand(history, input, item.language, result);

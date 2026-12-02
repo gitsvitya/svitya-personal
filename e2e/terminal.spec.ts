@@ -52,12 +52,12 @@ for (const language of ["ru", "en"] as const) {
       await expect(log).toContainText(option);
     }
     await expect(log).not.toContainText("/experemental_theme_rusmodern");
-    const clearCommand = language === "ru" ? "/clean" : "/clear";
-    await command.fill(clearCommand);
+    await expect(log).not.toContainText("/clean");
+    await command.fill("/clear");
     await main.locator("form").getByRole("button").click();
     await expect(log).toBeEmpty();
     await command.press("ArrowUp");
-    await expect(command).toHaveValue(clearCommand);
+    await expect(command).toHaveValue("/clear");
     await command.press("ArrowUp");
     await expect(command).toHaveValue("/help");
     await expect(introduction).toBeVisible();
@@ -66,7 +66,7 @@ for (const language of ["ru", "en"] as const) {
     await expect(page.locator("#theme-init")).toHaveCount(0);
     await expect(log).toBeEmpty();
     await command.press("ArrowUp");
-    await expect(command).toHaveValue(clearCommand);
+    await expect(command).toHaveValue("/clear");
     await command.press("ArrowUp");
     await expect(command).toHaveValue("/help");
   });
@@ -227,6 +227,37 @@ test("restores older commands without replaying a theme change or clearing the s
   await expect(input).toHaveValue("/set_theme 3");
 });
 
+test("restores previously cleared screens and recalls the supported clear command", async ({
+  page,
+}) => {
+  await page.goto("/en/about");
+  await page.evaluate(() =>
+    sessionStorage.setItem(
+      "svitya:terminal:history:v2",
+      JSON.stringify([
+        { input: "/help", language: "en" },
+        { input: "/clean", language: "en", clearedScreen: true },
+      ])
+    )
+  );
+  await page.goto("/en/terminal");
+  await expect(page.locator("#theme-init")).toHaveCount(0);
+  const log = page.getByRole("log");
+  const input = page.getByRole("textbox", { name: "Command", exact: true });
+  await expect(log).toBeEmpty();
+  await input.press("ArrowUp");
+  await expect(input).toHaveValue("/clear");
+  await input.press("ArrowUp");
+  await expect(input).toHaveValue("/help");
+
+  await input.fill("/clean");
+  await input.press("Enter");
+  await expect(log).toContainText("Unknown command.");
+  await page.reload();
+  await expect(log).toContainText("Unknown command.");
+  await expect(log).not.toContainText("List commands or show help");
+});
+
 test("completes a unique command with Tab and keeps native Tab navigation otherwise", async ({
   page,
 }) => {
@@ -239,7 +270,11 @@ test("completes a unique command with Tab and keeps native Tab navigation otherw
   await expect(input).toBeFocused();
   await expect(log).toBeEmpty();
 
-  for (const prefix of ["/c", "/cle", "set_t", "unknown", "/set_theme", ""]) {
+  await input.fill("/cle");
+  await input.press("Tab");
+  await expect(input).toHaveValue("/clear");
+
+  for (const prefix of ["/c", "/clean", "set_t", "unknown", "/set_theme", ""]) {
     await input.fill(prefix);
     await input.press("Tab");
     await expect(input).toHaveValue(prefix);

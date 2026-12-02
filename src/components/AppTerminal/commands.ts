@@ -23,7 +23,6 @@ type CommandName = `/${string}`;
 
 type Command = {
   name: CommandName;
-  aliases?: CommandName[];
   hidden?: boolean;
   options?: (language: Language) => string[];
   syntax?: Record<Language, string>;
@@ -98,23 +97,20 @@ const commands: Command[] = [
   },
   {
     name: "/clear",
-    aliases: ["/clean"],
     description: {
-      ru: "Очистить экран терминала. Также можно ввести /clean.",
-      en: "Clear the terminal screen. You can also use /clean.",
+      ru: "Очистить экран терминала.",
+      en: "Clear the terminal screen.",
     },
-    examples: ["/clear", "/clean"],
+    examples: ["/clear"],
     run: (args) => (args.length === 0 ? { kind: "clear" } : undefined),
   },
 ];
 
 const listedCommands = commands.filter((command) => !command.hidden);
-const completionNames = listedCommands.flatMap(({ name, aliases = [] }) => [name, ...aliases]);
+const completionNames = listedCommands.map(({ name }) => name);
 
 function findCommand(name: string) {
-  return commands.find(
-    (command) => command.name === name || command.aliases?.some((alias) => alias === name)
-  );
+  return commands.find((command) => command.name === name);
 }
 
 export function completeCommand(input: string): string | null {

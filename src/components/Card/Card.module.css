@@ -147,7 +147,11 @@
 }
 
 :global([data-theme-style="rusmodern"]) .cardHeader {
+  align-self: stretch;
   align-items: flex-start;
+}
+:global([data-theme-style="rusmodern"]) .logoPic {
+  align-self: center;
 }
 :global([data-theme-style="rusmodern"]) .cardBody {
   gap: 8px;
