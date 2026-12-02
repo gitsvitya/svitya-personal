@@ -37,6 +37,7 @@ function savePreference(preference: ThemePreference): void {
   }
 }
 function resolveTheme(preference: ThemePreference): Theme {
+  if (preference === "rusmodern") return "light";
   if (preference === "light" || preference === "dark") return preference;
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }

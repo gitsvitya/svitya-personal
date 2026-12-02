@@ -87,11 +87,11 @@ test("sets all four themes by number and keeps Russian Modern after reload", asy
   await page.emulateMedia({ colorScheme: "dark" });
   await setThemeInTerminal(page, 1);
   await expect(root).toHaveAttribute("data-theme", "light");
-  await page.emulateMedia({ colorScheme: "light" });
   await setThemeInTerminal(page, 3);
   await expect(root).toHaveAttribute("data-theme-style", "rusmodern");
   await expect(root).toHaveAttribute("data-theme", "light");
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(242, 231, 206)");
+  await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/en/settings");
   await page.reload();
   const choices = page.locator("[data-theme-choice]");
@@ -99,11 +99,12 @@ test("sets all four themes by number and keeps Russian Modern after reload", asy
   await expect(page.locator('[data-theme-choice][aria-pressed="false"]')).toHaveCount(3);
   await expect(root).toHaveAttribute("data-theme-style", "rusmodern");
   await page.emulateMedia({ colorScheme: "dark" });
-  await expect(root).toHaveAttribute("data-theme", "dark");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(29, 56, 61)");
+  await expect(root).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(242, 231, 206)");
 
   await page.goto("/en/terminal");
   await setThemeInTerminal(page, 0);
+  await expect(root).toHaveAttribute("data-theme", "dark");
   await expect(root).not.toHaveAttribute("data-theme-style", "rusmodern");
   await page.goto("/en/settings");
   await expect(page.locator('[data-theme-choice="system"]')).toHaveAttribute(
@@ -120,9 +121,11 @@ test("shows no standard theme as selected before settings hydrates in Russian Mo
   baseURL,
 }) => {
   await context.addCookies([{ name: "theme", value: "rusmodern", url: baseURL! }]);
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.route(/\.js(?:\?|$)/, (route) => route.abort());
   await page.goto("/ru/settings", { waitUntil: "domcontentloaded" });
   await expect(page.locator("html")).toHaveAttribute("data-theme-style", "rusmodern");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(page.locator('[data-theme-choice][aria-pressed="false"]')).toHaveCount(3);
 });
 

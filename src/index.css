@@ -468,21 +468,6 @@ a:focus {
   --rus-inset: var(--layout-padding-desktop);
 }
 
-:root[data-theme-style="rusmodern"][data-theme="dark"] {
-  --bg-page: #1d383d;
-  --bg-surface: #24454a;
-  --text-primary: #f2e7ce;
-  --text-subtle: #b7c9c1;
-  --accent: #d98a73;
-  --accent-hover: #e7a18c;
-  --accent-pressed: #eab19f;
-  --border-color: #778e85;
-  --rus-soft: #305357;
-  --bg-hover: #3c6060;
-  --bg-pressed: #476a68;
-  --on-accent: #182e32;
-}
-
 [data-theme-style="rusmodern"] [data-section="/about"] {
   --rus-ornament: url("/rusmodern/branch.svg#about");
 }

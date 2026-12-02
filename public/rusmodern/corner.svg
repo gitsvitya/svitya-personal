@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
   <style>
     :root { --stem: #7E805E; --leaf: #74816C; --petal: #9BB9BA; --accent: #A83D2E; }
-    @media (prefers-color-scheme: dark) { :root { --stem: #B7BEA9; --leaf: #A5B59B; --petal: #A8C3BD; --accent: #D98A73; } }
   </style>
   <path d="M2 50c-1-12 1-22 5-31 3-7 8-11 15-14 10-4 21-3 29-3M4 47c0-14 4-25 9-31 7-7 17-11 27-11" fill="none" stroke="var(--stem)" stroke-width="1.15" stroke-linecap="round"/>
   <g fill="var(--leaf)">

@@ -6,7 +6,10 @@ import { useSyncExternalStore } from "react";
 const THEME_INIT = `(function(){
   var theme;
   try { var match = document.cookie.match(/(?:^|;\\s*)theme=(light|dark|system|rusmodern)(?:;|$)/); theme = match && match[1]; } catch(e) {}
-  if (theme === 'rusmodern') document.documentElement.setAttribute('data-theme-style', theme);
+  if (theme === 'rusmodern') {
+    document.documentElement.setAttribute('data-theme-style', theme);
+    theme = 'light';
+  }
   if (theme !== 'light' && theme !== 'dark') theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', theme);
 })();`;

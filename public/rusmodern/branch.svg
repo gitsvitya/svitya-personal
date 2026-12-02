@@ -5,13 +5,6 @@
       --leaf: #74816c;
       --accent: #a83d2e;
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --stem: #b2b09a;
-        --leaf: #a4b495;
-        --accent: #d98a73;
-      }
-    }
     path:target { fill: var(--accent); }
   </style>
   <g fill="none" stroke="var(--stem)" stroke-linecap="round">
