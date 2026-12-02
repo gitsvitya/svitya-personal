@@ -105,6 +105,7 @@ function AppHeader({ text, language, activePath, onNavigate }: AppHeaderProps) {
             <ul id="app-nav-list" className={styles.listItems}>
               {navigationItems.map(({ path, label, icon }) => {
                 const isActive = activePath === path;
+                const href = buildLocalizedPath(language, path);
                 return (
                   <li
                     key={path}
@@ -112,8 +113,10 @@ function AppHeader({ text, language, activePath, onNavigate }: AppHeaderProps) {
                   >
                     <Link
                       className={`${styles.listItemLink} ${icon ? styles.iconLink : ""} ${isActive ? styles.listItemLinkActive : ""}`}
-                      href={buildLocalizedPath(language, path)}
-                      aria-current={isActive ? "page" : undefined}
+                      href={href}
+                      aria-current={
+                        isActive ? (pathname === href ? "page" : "location") : undefined
+                      }
                       aria-label={icon ? label : undefined}
                       title={icon ? label : undefined}
                       onClick={(event) => handleNavigation(event, path)}

@@ -17,7 +17,9 @@ const LIMIT = 50;
 const STORAGE_KEY = "svitya:terminal:history:v2";
 const PREVIOUS_STORAGE_KEY = "svitya:terminal:history:v1";
 const empty: TerminalHistory = { commands: [], entries: [] };
-let history: TerminalHistory | undefined;
+let history = empty;
+let storedCommands: string | null = null;
+let storedAsLegacy = false;
 const listeners = new Set<() => void>();
 
 function appendCommand(
@@ -36,19 +38,19 @@ function appendCommand(
 }
 
 function readHistory(): TerminalHistory {
-  if (history) return history;
-  history = empty;
   try {
     const current = sessionStorage.getItem(STORAGE_KEY);
-    const saved: unknown = JSON.parse(
-      current ?? sessionStorage.getItem(PREVIOUS_STORAGE_KEY) ?? "[]"
-    );
+    const serialized = current ?? sessionStorage.getItem(PREVIOUS_STORAGE_KEY);
+    const legacy = current === null && serialized !== null;
+    if (serialized === storedCommands && legacy === storedAsLegacy) return history;
+    const saved: unknown = JSON.parse(serialized ?? "[]");
+    let restored = empty;
     if (Array.isArray(saved)) {
       for (const item of saved.slice(-LIMIT)) {
         if (!item || typeof item.input !== "string" || item.input.length > MAX_INPUT) continue;
         if (item.language !== "ru" && item.language !== "en") continue;
         let input: string = item.input;
-        if (current === null) input = input.replace(/^set_theme(?=\s|$)/i, "/set_theme");
+        if (legacy) input = input.replace(/^set_theme(?=\s|$)/i, "/set_theme");
         // Keep an old successful clear usable from the keyboard history.
         if (item.clearedScreen === true && input.toLowerCase() === "/clean") input = "/clear";
         let result = executeCommand(input, item.language);
@@ -56,9 +58,12 @@ function readHistory(): TerminalHistory {
         // Only restore a cleared screen when its original submission recorded it.
         if (result.kind === "clear" && item.clearedScreen !== true)
           result = unknownCommand(item.language);
-        history = appendCommand(history, input, item.language, result);
+        restored = appendCommand(restored, input, item.language, result);
       }
     }
+    history = restored;
+    storedCommands = serialized;
+    storedAsLegacy = legacy;
   } catch {
     // The journal also works in memory when browser storage is unavailable.
   }
@@ -66,8 +71,13 @@ function readHistory(): TerminalHistory {
 }
 
 function subscribe(listener: () => void) {
+  function onPageShow(event: PageTransitionEvent) {
+    if (event.persisted) listener();
+  }
   listeners.add(listener);
+  window.addEventListener("pageshow", onPageShow);
   return () => {
+    window.removeEventListener("pageshow", onPageShow);
     listeners.delete(listener);
   };
 }
@@ -79,7 +89,10 @@ export function useTerminalHistory() {
 export function saveCommand(input: string, language: Language, result: SubmittedResult) {
   history = appendCommand(readHistory(), input, language, result);
   try {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(history.commands));
+    const serialized = JSON.stringify(history.commands);
+    sessionStorage.setItem(STORAGE_KEY, serialized);
+    storedCommands = serialized;
+    storedAsLegacy = false;
     sessionStorage.removeItem(PREVIOUS_STORAGE_KEY);
   } catch {
     // Retain the current page's in-memory history.

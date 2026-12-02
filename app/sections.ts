@@ -30,32 +30,33 @@ export function resolveLanguageFromHeader(acceptLanguage?: string | null): Langu
     return DEFAULT_LANGUAGE;
   }
 
-  const candidates = acceptLanguage
+  const preferences = acceptLanguage
+    .toLowerCase()
     .split(",")
-    .map((item) => {
-      const [rawTag, ...params] = item.trim().toLowerCase().split(";");
-      const qParam = params.find((param) => param.trim().startsWith("q="));
-      const qValue = qParam ? Number(qParam.split("=")[1]) : 1;
-
-      return {
-        tag: rawTag,
-        q: Number.isFinite(qValue) ? qValue : 0,
-      };
+    .flatMap((item) => {
+      const [tag, ...params] = item.split(";").map((part) => part.trim());
+      const weight = params.find((param) => param.startsWith("q="));
+      const q = weight ? Number(weight.slice(2)) : 1;
+      return tag && q >= 0 && q <= 1 ? [{ tag, q }] : [];
     })
-    .filter(
-      (candidate): candidate is { tag: string; q: number } =>
-        Boolean(candidate.tag) && candidate.q > 0
-    )
-    .sort((left, right) => right.q - left.q);
+    .sort((a, b) => b.q - a.q || Number(a.tag === "*") - Number(b.tag === "*"));
 
-  for (const { tag } of candidates) {
-    const [baseLanguage] = tag.split("-");
-    if (isSupportedLanguage(baseLanguage)) {
-      return baseLanguage;
-    }
-  }
-
-  return DEFAULT_LANGUAGE;
+  const wildcard = preferences.find(({ tag }) => tag === "*");
+  const choices = SUPPORTED_LANGUAGES.flatMap((language) => {
+    // An exact language range overrides a regional fallback, and both override "*".
+    const preference =
+      preferences.find(({ tag }) => tag === language) ??
+      preferences.find(({ tag }) => tag.startsWith(`${language}-`)) ??
+      wildcard;
+    if (preference?.q === 0) return [];
+    return [{ language, rank: preference ? preferences.indexOf(preference) : preferences.length }];
+  });
+  choices.sort(
+    (a, b) =>
+      a.rank - b.rank ||
+      Number(b.language === DEFAULT_LANGUAGE) - Number(a.language === DEFAULT_LANGUAGE)
+  );
+  return choices[0]?.language ?? DEFAULT_LANGUAGE;
 }
 
 export function resolveSection(value?: string | null): Section {

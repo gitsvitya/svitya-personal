@@ -38,6 +38,10 @@ test("publishes indexable, localized HTML for every canonical URL in the sitemap
               link.getAttribute("href"),
             ])
           ),
+          currentNav: Array.from(doc.querySelectorAll("nav a[aria-current]"), (link) => [
+            link.getAttribute("href"),
+            link.getAttribute("aria-current"),
+          ]),
           heading: doc.querySelector("h1")?.textContent,
           structuredData: Array.from(
             doc.querySelectorAll('script[type="application/ld+json"]'),
@@ -49,6 +53,9 @@ test("publishes indexable, localized HTML for every canonical URL in the sitemap
     );
     expect(metadata.lang).toBe(lang);
     expect(metadata.canonical).toBe(location);
+    expect(metadata.currentNav).toEqual([
+      [`/${lang}/${segments[0]}`, segments.length === 1 ? "page" : "location"],
+    ]);
     expect(metadata.robots).toContain("index");
     expect(metadata.robots).not.toContain("noindex");
     const path = segments.join("/");
@@ -114,13 +121,18 @@ test("canonicalizes the host and fixed entry points while allowing locale negoti
     expect(response.status()).toBe(308);
     expect(response.headers().location).toBe(`${to}?ref=archive`);
   }
-  for (const lang of ["ru", "en"]) {
+  for (const [header, lang] of [
+    ["ru", "ru"],
+    ["en", "en"],
+    ["*;q=1, en;q=0", "ru"],
+  ] as const) {
     for (const [from, section] of [
       ["/", "about"],
       ["/projects", "projects"],
+      ["/terminal", "terminal"],
     ]) {
       const response = await request.get(`${from}?ref=a&ref=b&empty=`, {
-        headers: { "accept-language": lang },
+        headers: { "accept-language": header },
         maxRedirects: 0,
       });
       expect(response.status()).toBe(307);

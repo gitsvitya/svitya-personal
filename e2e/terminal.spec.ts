@@ -183,6 +183,68 @@ test("recalls submitted commands in order and restores the unsent draft", async 
   await expect(input).toHaveValue("/clear");
 });
 
+test("refreshes a restored terminal from the tab's latest history before appending", async ({
+  page,
+}) => {
+  await page.goto("/en/terminal");
+  const input = page.getByRole("textbox", { name: "Command", exact: true });
+  const log = page.getByRole("log");
+  await input.fill("/help");
+  await input.press("Enter");
+  await expect(log.getByRole("button", { name: "/clear", exact: true })).toBeVisible();
+
+  // Another document in the same tab updated its journal while this one was frozen.
+  await page.evaluate(() => {
+    sessionStorage.setItem(
+      "svitya:terminal:history:v2",
+      JSON.stringify([
+        { input: "/help", language: "en" },
+        { input: "/clear", language: "ru", clearedScreen: true },
+        { input: "/set_theme 3", language: "en" },
+      ])
+    );
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+  });
+  await expect(log).toContainText("Russian Art Nouveau theme enabled.");
+  await expect(log.getByRole("button")).toHaveCount(0);
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme-style", "rusmodern");
+  await input.press("ArrowUp");
+  await expect(input).toHaveValue("/set_theme 3");
+  await input.press("ArrowUp");
+  await expect(input).toHaveValue("/clear");
+
+  await input.fill("/help /cv");
+  await input.press("Enter");
+  await page.reload();
+  await expect(log).toContainText("Russian Art Nouveau theme enabled.");
+  await expect(log).toContainText("/help /cv");
+});
+
+test("keeps new commands in memory when history is readable but cannot be written", async ({
+  page,
+}) => {
+  await page.goto("/en/terminal");
+  const input = page.getByRole("textbox", { name: "Command", exact: true });
+  const log = page.getByRole("log");
+  await input.fill("/help");
+  await input.press("Enter");
+  await expect(log.getByRole("button", { name: "/clear", exact: true })).toBeVisible();
+  await page.evaluate(() => {
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "svitya:terminal:history:v2") throw new DOMException("Storage quota exceeded");
+      return setItem.call(this, key, value);
+    };
+  });
+  await input.fill("/clear");
+  await input.press("Enter");
+  await expect(log).toBeEmpty();
+  await input.press("ArrowUp");
+  await expect(input).toHaveValue("/clear");
+  await input.press("ArrowUp");
+  await expect(input).toHaveValue("/help");
+});
+
 test("accepts only the slash-prefixed theme command and uses it in help examples", async ({
   page,
 }) => {
