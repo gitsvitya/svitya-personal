@@ -1,28 +1,60 @@
 import { useSyncExternalStore } from "react";
 import type { Language } from "../../types/domain";
-import { executeCommand, type CommandResult } from "./commands";
+import { executeCommand, unknownCommand, type CommandResult } from "./commands";
 
-type Reply = Exclude<CommandResult, { kind: "empty" | "clear" }>;
-export type HistoryEntry = { id: number; input: string; language: Language; result: Reply };
+type SubmittedResult = Exclude<CommandResult, { kind: "empty" }>;
+type SubmittedCommand = { input: string; language: Language; clearedScreen?: true };
+export type HistoryEntry = {
+  id: number;
+  input: string;
+  language: Language;
+  result: Exclude<SubmittedResult, { kind: "clear" }>;
+};
+type TerminalHistory = { commands: SubmittedCommand[]; entries: HistoryEntry[] };
+
 export const MAX_INPUT = 256;
 const LIMIT = 50;
-const STORAGE_KEY = "svitya:terminal:history:v1";
-const empty: HistoryEntry[] = [];
-let history: HistoryEntry[] | undefined;
+const STORAGE_KEY = "svitya:terminal:history:v2";
+const PREVIOUS_STORAGE_KEY = "svitya:terminal:history:v1";
+const empty: TerminalHistory = { commands: [], entries: [] };
+let history: TerminalHistory | undefined;
 const listeners = new Set<() => void>();
 
-function readHistory(): HistoryEntry[] {
+function appendCommand(
+  current: TerminalHistory,
+  input: string,
+  language: Language,
+  result: SubmittedResult
+): TerminalHistory {
+  const command: SubmittedCommand = { input, language };
+  if (result.kind === "clear") command.clearedScreen = true;
+  const commands = [...current.commands, command].slice(-LIMIT);
+  if (result.kind === "clear") return { commands, entries: [] };
+  const id = (current.entries.at(-1)?.id ?? -1) + 1;
+  const entries = [...current.entries, { id, input, language, result }].slice(-LIMIT);
+  return { commands, entries };
+}
+
+function readHistory(): TerminalHistory {
   if (history) return history;
-  history = [];
+  history = empty;
   try {
-    const saved: unknown = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "[]");
+    const current = sessionStorage.getItem(STORAGE_KEY);
+    const saved: unknown = JSON.parse(
+      current ?? sessionStorage.getItem(PREVIOUS_STORAGE_KEY) ?? "[]"
+    );
     if (Array.isArray(saved)) {
       for (const item of saved.slice(-LIMIT)) {
         if (!item || typeof item.input !== "string" || item.input.length > MAX_INPUT) continue;
         if (item.language !== "ru" && item.language !== "en") continue;
-        const result = executeCommand(item.input, item.language);
-        if (result.kind === "empty" || result.kind === "clear") continue;
-        history.push({ id: history.length, input: item.input, language: item.language, result });
+        const input: string =
+          current === null ? item.input.replace(/^set_theme(?=\s|$)/i, "/set_theme") : item.input;
+        let result = executeCommand(input, item.language);
+        if (result.kind === "empty") continue;
+        // An unrecognized /clean in an older session never cleared its output.
+        if (result.kind === "clear" && item.clearedScreen !== true)
+          result = unknownCommand(item.language);
+        history = appendCommand(history, input, item.language, result);
       }
     }
   } catch {
@@ -42,27 +74,11 @@ export function useTerminalHistory() {
   return useSyncExternalStore(subscribe, readHistory, () => empty);
 }
 
-export function saveCommand(
-  input: string,
-  language: Language,
-  result: Exclude<CommandResult, { kind: "empty" }>
-) {
-  const current = readHistory();
-  if (result.kind === "clear") {
-    history = [];
-  } else {
-    const id = (current.at(-1)?.id ?? -1) + 1;
-    history = [...current, { id, input, language, result }].slice(-LIMIT);
-  }
+export function saveCommand(input: string, language: Language, result: SubmittedResult) {
+  history = appendCommand(readHistory(), input, language, result);
   try {
-    if (history.length) {
-      sessionStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(history.map(({ input, language }) => ({ input, language })))
-      );
-    } else {
-      sessionStorage.removeItem(STORAGE_KEY);
-    }
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(history.commands));
+    sessionStorage.removeItem(PREVIOUS_STORAGE_KEY);
   } catch {
     // Retain the current page's in-memory history.
   }

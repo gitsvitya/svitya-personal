@@ -20,7 +20,7 @@ const copy = {
     empty: "Здесь появятся ваши команды и ответы.",
     retry: "Скачать ещё раз",
     cv: "Резюме",
-    cleared: "История очищена.",
+    cleared: "Экран очищен.",
     rusmodern: "Тема «Русский модерн» включена.",
     system: "Включена системная тема.",
     light: "Включена светлая тема.",
@@ -38,7 +38,7 @@ const copy = {
     empty: "Your commands and their replies will appear here.",
     retry: "Download again",
     cv: "CV",
-    cleared: "History cleared.",
+    cleared: "Screen cleared.",
     rusmodern: "Russian Art Nouveau theme enabled.",
     system: "System theme enabled.",
     light: "Light theme enabled.",
@@ -113,7 +113,7 @@ function TerminalReply({
 export default function AppTerminal({ language }: { language: Language }) {
   const text = copy[language];
   const { setTheme } = useSitePreferences();
-  const history = useTerminalHistory();
+  const { commands, entries } = useTerminalHistory();
   const [input, setInput] = useState("");
   const [announcement, setAnnouncement] = useState("");
   const field = useRef<HTMLInputElement>(null);
@@ -122,7 +122,7 @@ export default function AppTerminal({ language }: { language: Language }) {
 
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
-  }, [history]);
+  }, [entries]);
 
   function editInput(value: string) {
     recall.current = null;
@@ -155,13 +155,13 @@ export default function AppTerminal({ language }: { language: Language }) {
 
     if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
     const current = recall.current;
-    if (!history.length || (event.key === "ArrowDown" && !current)) return;
+    if (!commands.length || (event.key === "ArrowDown" && !current)) return;
     event.preventDefault();
 
     const draft = current?.draft ?? input;
-    const start = current?.index ?? history.length;
+    const start = current?.index ?? commands.length;
     const index = event.key === "ArrowUp" ? Math.max(0, start - 1) : start + 1;
-    const entry = history[index];
+    const entry = commands[index];
     recall.current = entry ? { index, draft } : null;
     setInput(entry?.input ?? draft);
   }
@@ -194,13 +194,13 @@ export default function AppTerminal({ language }: { language: Language }) {
       </p>
       <div className={styles.console}>
         <div className={styles.screen}>
-          {!history.length && (
+          {!entries.length && (
             <p className={styles.empty} aria-hidden="true">
               {text.empty}
             </p>
           )}
           <div className={styles.log} ref={log} role="log" aria-label={text.log} tabIndex={0}>
-            {history.map((entry) => (
+            {entries.map((entry) => (
               <div key={entry.id} lang={entry.language} className={styles.entry}>
                 <p className={styles.command}>
                   <span aria-hidden="true">› </span>

@@ -19,9 +19,11 @@ export type CommandResult =
   | { kind: "theme"; preference: ThemePreference }
   | { kind: "download"; href: string; filename: string; language: Language; format: CvFormat };
 
+type CommandName = `/${string}`;
+
 type Command = {
-  name: string;
-  aliases?: string[];
+  name: CommandName;
+  aliases?: CommandName[];
   hidden?: boolean;
   options?: (language: Language) => string[];
   syntax?: Record<Language, string>;
@@ -52,7 +54,7 @@ const commands: Command[] = [
       ru: "Показать список команд или справку по одной команде.",
       en: "List commands or show help for one command.",
     },
-    examples: ["/help", "/help cv"],
+    examples: ["/help", "/help /cv"],
     run: showHelp,
   },
   {
@@ -66,12 +68,11 @@ const commands: Command[] = [
     run: downloadCv,
   },
   {
-    name: "set_theme",
-    aliases: ["/set_theme"],
+    name: "/set_theme",
     syntax: { ru: "<0|1|2|3>", en: "<0|1|2|3>" },
     description: { ru: "Установить тему оформления.", en: "Set the site theme." },
     options: (language) => themeOptions.map((option) => `${option.value} — ${option[language]}`),
-    examples: ["set_theme 3", "set_theme 0"],
+    examples: ["/set_theme 3", "/set_theme 0"],
     run: (args) => {
       const option = themeOptions.find(({ value }) => value === args[0]);
       return args.length === 1 && option
@@ -97,8 +98,12 @@ const commands: Command[] = [
   },
   {
     name: "/clear",
-    description: { ru: "Очистить историю терминала.", en: "Clear the terminal history." },
-    examples: ["/clear"],
+    aliases: ["/clean"],
+    description: {
+      ru: "Очистить экран терминала. Также можно ввести /clean.",
+      en: "Clear the terminal screen. You can also use /clean.",
+    },
+    examples: ["/clear", "/clean"],
     run: (args) => (args.length === 0 ? { kind: "clear" } : undefined),
   },
 ];
@@ -107,7 +112,9 @@ const listedCommands = commands.filter((command) => !command.hidden);
 const completionNames = listedCommands.flatMap(({ name, aliases = [] }) => [name, ...aliases]);
 
 function findCommand(name: string) {
-  return commands.find((command) => command.name === name || command.aliases?.includes(name));
+  return commands.find(
+    (command) => command.name === name || command.aliases?.some((alias) => alias === name)
+  );
 }
 
 export function completeCommand(input: string): string | null {
@@ -133,7 +140,7 @@ function helpEntry(command: Command, language: Language): HelpEntry {
   };
 }
 
-function unknownCommand(language: Language): CommandResult {
+export function unknownCommand(language: Language): Extract<CommandResult, { kind: "error" }> {
   return {
     kind: "error",
     text:

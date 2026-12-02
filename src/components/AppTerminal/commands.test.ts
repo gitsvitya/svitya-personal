@@ -7,16 +7,23 @@ describe("terminal commands", () => {
     const result = executeCommand("/help", language);
     expect(result.kind).toBe("help");
     if (result.kind !== "help") return;
-    expect(result.entries.map(({ name }) => name)).toEqual(["/help", "/cv", "set_theme", "/clear"]);
+    expect(result.entries.map(({ name }) => name)).toEqual([
+      "/help",
+      "/cv",
+      "/set_theme",
+      "/clear",
+    ]);
     for (const entry of result.entries) {
       expect(executeCommand(`/help ${entry.name}`, language)).toEqual({
         kind: "help",
         entries: [entry],
       });
       for (const example of entry.examples) {
+        expect(example).toMatch(/^\//);
         expect(executeCommand(example, language).kind).not.toBe("error");
       }
     }
+    expect(result.entries.find(({ name }) => name === "/clear")?.description).toContain("/clean");
     expect(executeCommand("  /HELP  CV  ", language)).toEqual(
       executeCommand("/help /cv", language)
     );
@@ -25,7 +32,7 @@ describe("terminal commands", () => {
   it.each(["ru", "en"] as const)("shows all four numbered theme choices in %s help", (language) => {
     const result = executeCommand("/help", language);
     if (result.kind !== "help") throw new Error("Expected the command list");
-    const entry = result.entries.find(({ name }) => name === "set_theme");
+    const entry = result.entries.find(({ name }) => name === "/set_theme");
     expect(entry?.options).toEqual(
       language === "ru"
         ? [
@@ -53,17 +60,15 @@ describe("terminal commands", () => {
     [2, "dark"],
     [3, "rusmodern"],
   ])("uses theme %i for %s", (value, preference) => {
-    for (const name of ["set_theme", "/set_theme"]) {
-      expect(executeCommand(`${name} ${value}`, "ru")).toEqual({ kind: "theme", preference });
-    }
+    expect(executeCommand(`/set_theme ${value}`, "ru")).toEqual({ kind: "theme", preference });
   });
 
   it.each(["", "4", "-1", "01", "1.5", "2 3", "light"])(
     "rejects unsupported theme argument %j",
     (value) => {
-      expect(executeCommand(`set_theme ${value}`, "en")).toEqual({
+      expect(executeCommand(`/set_theme ${value}`, "en")).toEqual({
         kind: "error",
-        text: "Usage: set_theme <0|1|2|3>",
+        text: "Usage: /set_theme <0|1|2|3>",
       });
     }
   );
@@ -110,7 +115,10 @@ describe("terminal commands", () => {
   it("only clears on explicit request and reports unknown commands", () => {
     expect(executeCommand("  ", "ru")).toEqual({ kind: "empty" });
     expect(executeCommand("/CLEAR", "ru")).toEqual({ kind: "clear" });
-    for (const input of ["clear", "/unknown", "/help unknown"]) {
+    expect(executeCommand("/clean", "ru")).toEqual({ kind: "clear" });
+    expect(executeCommand("/clean now", "en").kind).toBe("error");
+    expect(executeCommand("/help /clean", "ru")).toEqual(executeCommand("/help /clear", "ru"));
+    for (const input of ["clear", "clean", "set_theme 3", "/unknown", "/help unknown"]) {
       expect(executeCommand(input, "ru")).toMatchObject({
         kind: "error",
         text: expect.stringContaining("/help"),
@@ -121,10 +129,8 @@ describe("terminal commands", () => {
 
 describe("terminal command completion", () => {
   it.each([
-    ["set_t", "set_theme"],
     ["/SET_T", "/set_theme"],
     [" /he", " /help"],
-    ["/cl", "/clear"],
   ])("completes %j to %j", (prefix, expected) => {
     expect(completeCommand(prefix)).toBe(expected);
   });
@@ -133,6 +139,10 @@ describe("terminal command completion", () => {
     "",
     "/",
     "/c",
+    "/cl",
+    "/clea",
+    "set_t",
+    "/set_theme",
     "/unknown",
     "set_theme",
     "SET_THEME",

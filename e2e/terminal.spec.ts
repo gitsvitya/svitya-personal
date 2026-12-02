@@ -31,7 +31,7 @@ for (const language of ["ru", "en"] as const) {
     const log = main.getByRole("log");
     await command.fill("/help");
     await command.press("Enter");
-    for (const name of ["/help", "/cv", "/clear", "set_theme"]) {
+    for (const name of ["/help", "/cv", "/clear", "/set_theme"]) {
       await expect(log.getByRole("button", { name, exact: true })).toBeVisible();
     }
     const options =
@@ -52,21 +52,29 @@ for (const language of ["ru", "en"] as const) {
       await expect(log).toContainText(option);
     }
     await expect(log).not.toContainText("/experemental_theme_rusmodern");
-    await command.fill("/clear");
+    const clearCommand = language === "ru" ? "/clean" : "/clear";
+    await command.fill(clearCommand);
     await main.locator("form").getByRole("button").click();
-    await expect(log).not.toContainText("/cv");
-    await expect(log).not.toContainText("/help");
+    await expect(log).toBeEmpty();
+    await command.press("ArrowUp");
+    await expect(command).toHaveValue(clearCommand);
+    await command.press("ArrowUp");
+    await expect(command).toHaveValue("/help");
     await expect(introduction).toBeVisible();
     await expect(main.getByText(/\/help/i).first()).toBeVisible();
     await page.reload();
-    await expect(command).toBeVisible();
-    await expect(log).not.toContainText("/cv");
+    await expect(page.locator("#theme-init")).toHaveCount(0);
+    await expect(log).toBeEmpty();
+    await command.press("ArrowUp");
+    await expect(command).toHaveValue(clearCommand);
+    await command.press("ArrowUp");
+    await expect(command).toHaveValue("/help");
   });
 }
 
 async function setThemeInTerminal(page: Page, value: 0 | 1 | 2 | 3) {
   const input = page.getByRole("main").getByRole("textbox");
-  await input.fill(`set_theme ${value}`);
+  await input.fill(`/set_theme ${value}`);
   await input.press("Enter");
 }
 
@@ -134,7 +142,7 @@ for (const choice of ["light", "dark", "system"] as const) {
     await expect(selected).toHaveAttribute("aria-pressed", "true");
     await expect(root).not.toHaveAttribute("data-theme-style", "rusmodern");
     await page.goto("/en/terminal");
-    await expect(page.getByRole("log")).toContainText("set_theme 3");
+    await expect(page.getByRole("log")).toContainText("/set_theme 3");
     await expect(root).not.toHaveAttribute("data-theme-style", "rusmodern");
     await expect(root).toHaveAttribute("data-theme", choice === "system" ? "light" : choice);
     await page.goto("/en/settings");
@@ -146,21 +154,21 @@ test("recalls submitted commands in order and restores the unsent draft", async 
   await page.goto("/en/terminal");
   const input = page.getByRole("textbox", { name: "Command", exact: true });
   const log = page.getByRole("log");
-  for (const command of ["/help", "set_theme 2"]) {
+  for (const command of ["/help", "/set_theme 2"]) {
     await input.fill(command);
     await input.press("Enter");
   }
   await page.reload();
-  await expect(log).toContainText("set_theme 2");
+  await expect(log).toContainText("/set_theme 2");
   await input.fill("unfinished");
   await input.press("ArrowUp");
-  await expect(input).toHaveValue("set_theme 2");
+  await expect(input).toHaveValue("/set_theme 2");
   await input.press("ArrowUp");
   await expect(input).toHaveValue("/help");
   await input.press("ArrowUp");
   await expect(input).toHaveValue("/help");
   await input.press("ArrowDown");
-  await expect(input).toHaveValue("set_theme 2");
+  await expect(input).toHaveValue("/set_theme 2");
   await input.press("ArrowDown");
   await expect(input).toHaveValue("unfinished");
   await expect(log.getByRole("button", { name: "/clear", exact: true })).toHaveCount(1);
@@ -169,7 +177,54 @@ test("recalls submitted commands in order and restores the unsent draft", async 
   await input.press("Enter");
   await expect(log).toBeEmpty();
   await input.press("ArrowUp");
-  await expect(input).toHaveValue("");
+  await expect(input).toHaveValue("/clear");
+});
+
+test("accepts only the slash-prefixed theme command and uses it in help examples", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/en/terminal");
+  const input = page.getByRole("textbox", { name: "Command", exact: true });
+  const log = page.getByRole("log");
+
+  await input.fill("set_theme 2");
+  await input.press("Enter");
+  await expect(log).toContainText("Unknown command");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.reload();
+  await expect(log).toContainText("Unknown command");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+
+  await input.fill("/help /set_theme");
+  await input.press("Enter");
+  await log.getByRole("button", { name: "/set_theme 3", exact: true }).click();
+  await expect(input).toHaveValue("/set_theme 3");
+});
+
+test("restores older commands without replaying a theme change or clearing the screen", async ({
+  page,
+}) => {
+  await page.goto("/en/about");
+  await page.evaluate(() =>
+    sessionStorage.setItem(
+      "svitya:terminal:history:v1",
+      JSON.stringify([
+        { input: "set_theme 3", language: "en" },
+        { input: "/clean", language: "en" },
+      ])
+    )
+  );
+  await page.goto("/en/terminal");
+  const log = page.getByRole("log");
+  await expect(log).toContainText("Russian Art Nouveau theme enabled.");
+  await expect(log).toContainText("Unknown command.");
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme-style", "rusmodern");
+  const input = page.getByRole("textbox", { name: "Command", exact: true });
+  await input.press("ArrowUp");
+  await expect(input).toHaveValue("/clean");
+  await input.press("ArrowUp");
+  await expect(input).toHaveValue("/set_theme 3");
 });
 
 test("completes a unique command with Tab and keeps native Tab navigation otherwise", async ({
@@ -178,13 +233,13 @@ test("completes a unique command with Tab and keeps native Tab navigation otherw
   await page.goto("/en/terminal");
   const input = page.getByRole("textbox", { name: "Command", exact: true });
   const log = page.getByRole("log");
-  await input.fill("set_t");
+  await input.fill("/set_t");
   await input.press("Tab");
-  await expect(input).toHaveValue("set_theme");
+  await expect(input).toHaveValue("/set_theme");
   await expect(input).toBeFocused();
   await expect(log).toBeEmpty();
 
-  for (const prefix of ["/c", "unknown", "set_theme", ""]) {
+  for (const prefix of ["/c", "/cle", "set_t", "unknown", "/set_theme", ""]) {
     await input.fill(prefix);
     await input.press("Tab");
     await expect(input).toHaveValue(prefix);
