@@ -513,3 +513,9 @@ a:focus {
     --body-font-size: 16px;
   }
 }
+
+@media (max-width: 360px) {
+  :root[data-theme-style="rusmodern"] {
+    --rus-branch-width: 48px;
+  }
+}

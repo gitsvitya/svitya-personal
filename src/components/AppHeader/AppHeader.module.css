@@ -246,7 +246,7 @@
   order: 1;
   width: var(--rus-branch-width);
   aspect-ratio: 155 / 41;
-  flex: 0 1 auto;
+  flex: none;
   margin-inline-end: auto;
   background: var(--rus-ornament) center / contain no-repeat;
   pointer-events: none;
@@ -289,6 +289,7 @@
     padding-inline: 8px;
   }
   :global([data-theme-style="rusmodern"]) .container {
+    gap: 8px;
     padding-inline: min(4vw, 36px);
   }
 }
@@ -311,5 +312,14 @@
   :global([data-theme-style="rusmodern"]) .listItems {
     gap: 8px;
     border-radius: 12px;
+  }
+}
+
+@media (max-width: 374px) {
+  :global([data-theme-style="rusmodern"]) .container {
+    gap: 6px;
+  }
+  :global([data-theme-style="rusmodern"]) .menuToggle {
+    padding-inline: 10px;
   }
 }
