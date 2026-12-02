@@ -393,3 +393,62 @@
     transition: none;
   }
 }
+
+:global([data-theme-style="rusmodern"]) .title {
+  font: 400 clamp(36px, 5vw, 52px) / 1.14 var(--rus-display);
+}
+:global([data-theme-style="rusmodern"]) .pairedGrid {
+  width: 100%;
+}
+:global([data-theme-style="rusmodern"]) .previewLink {
+  padding: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 3px;
+  background: var(--bg-surface);
+}
+:global([data-theme-style="rusmodern"]) .previewFrame {
+  --material-frame-height: 0px;
+  height: auto;
+  aspect-ratio: 100 / 61;
+  border-radius: 2px;
+}
+:global([data-theme-style="rusmodern"]) .previewTitle {
+  font: 400 clamp(21px, 2.25vw, 25px) / 1.25 var(--rus-display);
+}
+:global([data-theme-style="rusmodern"]) .previewMetadata,
+:global([data-theme-style="rusmodern"]) .previewAction {
+  color: var(--accent);
+  font-weight: 600;
+}
+:global([data-theme-style="rusmodern"]) .imageFrame {
+  --material-preview-height: min(430px, 50dvh);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  border-radius: 5px;
+}
+:global([data-theme-style="rusmodern"]) .imageLink {
+  border-radius: 0;
+  max-height: 100%;
+}
+:global([data-theme-style="rusmodern"]) .materialCount {
+  font-family: var(--rus-mono);
+}
+:global([data-theme-style="rusmodern"]) .arrowButton,
+:global([data-theme-style="rusmodern"]) .materialAction {
+  border-radius: 6px;
+}
+@media (max-width: 640px) {
+  :global([data-theme-style="rusmodern"]) .previewLink {
+    padding: 12px;
+    gap: 12px;
+  }
+  :global([data-theme-style="rusmodern"]) .compactGrid .previewFrame {
+    height: 108px;
+  }
+  :global([data-theme-style="rusmodern"]) .compactGrid .previewTitle {
+    font-size: 17px;
+  }
+  :global([data-theme-style="rusmodern"]) .imageFrame {
+    --material-preview-height: min(330px, 44dvh);
+  }
+}

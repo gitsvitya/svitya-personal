@@ -74,3 +74,19 @@
     width: 100%;
   }
 }
+
+:global([data-theme-style="rusmodern"]) .banner {
+  border-radius: 12px;
+  box-shadow: none;
+  padding: 16px;
+}
+:global([data-theme-style="rusmodern"]) .button {
+  border-radius: 6px;
+  font-weight: 600;
+}
+@media (min-width: 641px) {
+  :global([data-theme-style="rusmodern"]) .banner {
+    min-height: 94px;
+    padding-inline-start: 22px;
+  }
+}

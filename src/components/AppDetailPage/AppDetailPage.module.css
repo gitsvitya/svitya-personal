@@ -95,3 +95,46 @@
     transition: none;
   }
 }
+
+:global([data-theme-style="rusmodern"]) .container {
+  padding-block: 28px 48px;
+}
+
+:global([data-theme-style="rusmodern"]) .backButton,
+:global([data-theme-style="rusmodern"]) .nextButton {
+  border-radius: 3px;
+  background-color: var(--bg-surface);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+@media (min-width: 1025px) {
+  :global([data-theme-style="rusmodern"]) .caseNavigation {
+    grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+    gap: 16px;
+  }
+  :global([data-theme-style="rusmodern"]) .backButton {
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  :global([data-theme-style="rusmodern"]) .container {
+    padding-block: 12px 32px;
+  }
+  :global([data-theme-style="rusmodern"]) .caseNavigation {
+    gap: 8px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :global([data-theme-style="rusmodern"]) .backButton:hover,
+  :global([data-theme-style="rusmodern"]) .nextButton:hover {
+    background: var(--bg-hover);
+  }
+}
+
+:global([data-theme-style="rusmodern"]) .backButton:active,
+:global([data-theme-style="rusmodern"]) .nextButton:active {
+  background: var(--bg-pressed);
+}

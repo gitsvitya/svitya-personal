@@ -146,3 +146,75 @@
 .link:active {
   color: var(--accent-pressed);
 }
+
+:global([data-theme-style="rusmodern"]) .container {
+  position: relative;
+  flex-direction: row;
+  align-items: flex-start;
+  padding-block: 10px 38px;
+}
+
+:global([data-theme-style="rusmodern"]) .container::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--rus-inset) auto;
+  border-top: 1px solid var(--border-color);
+}
+
+:global([data-theme-style="rusmodern"]) .container::after {
+  content: "";
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 94px;
+  height: 24px;
+  background: var(--rus-ornament) center / contain no-repeat;
+}
+
+:global([data-theme-style="rusmodern"]) .text {
+  font-size: 16px;
+  font-weight: 600;
+}
+:global([data-theme-style="rusmodern"]) .linkText {
+  font-size: 15px;
+}
+:global([data-theme-style="rusmodern"]) .linkPic {
+  color: var(--accent);
+}
+
+:global([data-theme-style="rusmodern"]) .year {
+  align-self: flex-start;
+  margin-top: 10px;
+  font: 15px/1.25 var(--rus-mono, monospace);
+  color: var(--text-subtle);
+}
+
+@media (max-width: 960px) {
+  :global([data-theme-style="rusmodern"]) .container::after {
+    left: 68%;
+    width: 76px;
+  }
+}
+
+@media (max-width: 640px) {
+  :global([data-theme-style="rusmodern"]) .container::after {
+    display: none;
+  }
+  :global([data-theme-style="rusmodern"]) .contactsBlock {
+    align-items: flex-start;
+    gap: 2px;
+  }
+  :global([data-theme-style="rusmodern"]) .container {
+    padding-block: 12px;
+  }
+  :global([data-theme-style="rusmodern"]) .year {
+    position: absolute;
+    top: 12px;
+    right: var(--rus-inset);
+    margin: 0;
+  }
+  :global([data-theme-style="rusmodern"]) .navigationList {
+    justify-content: flex-start;
+  }
+}

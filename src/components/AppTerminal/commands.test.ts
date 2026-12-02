@@ -7,7 +7,12 @@ describe("terminal commands", () => {
     const result = executeCommand("/help", language);
     expect(result.kind).toBe("help");
     if (result.kind !== "help") return;
-    expect(result.entries.map(({ name }) => name)).toEqual(["/help", "/cv", "/clear"]);
+    expect(result.entries.map(({ name }) => name)).toEqual([
+      "/help",
+      "/cv",
+      "/experemental_theme_rusmodern",
+      "/clear",
+    ]);
     for (const entry of result.entries) {
       expect(executeCommand(`/help ${entry.name}`, language)).toEqual({
         kind: "help",
@@ -20,6 +25,21 @@ describe("terminal commands", () => {
     expect(executeCommand("  /HELP  CV  ", language)).toEqual(
       executeCommand("/help /cv", language)
     );
+  });
+
+  it("enables Russian Art Nouveau or resets to the system theme", () => {
+    const command = "/experemental_theme_rusmodern";
+    expect(executeCommand(`${command} 1`, "ru")).toEqual({
+      kind: "theme",
+      preference: "rusmodern",
+    });
+    expect(executeCommand(`${command} 0`, "en")).toEqual({ kind: "theme", preference: "system" });
+    for (const args of ["", "2", "true", "1 0"]) {
+      expect(executeCommand(`${command} ${args}`, "ru")).toEqual({
+        kind: "error",
+        text: `Формат команды: ${command} <1|0>`,
+      });
+    }
   });
 
   it.each([

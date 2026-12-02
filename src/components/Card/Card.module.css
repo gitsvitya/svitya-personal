@@ -136,3 +136,76 @@
     transition: none;
   }
 }
+
+:global([data-theme-style="rusmodern"]) .catalogRow {
+  padding: 26px;
+  min-height: 0;
+  gap: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 3px;
+  background-color: var(--bg-surface);
+}
+
+:global([data-theme-style="rusmodern"]) .cardHeader {
+  align-items: flex-start;
+}
+:global([data-theme-style="rusmodern"]) .cardBody {
+  gap: 8px;
+}
+:global([data-theme-style="rusmodern"]) .cardYear {
+  font-size: 16px;
+}
+
+:global([data-theme-style="rusmodern"]) .cardCompanyName {
+  font: 400 clamp(25px, 2.44vw, 35px)/1.18 var(--rus-display);
+}
+
+:global([data-theme-style="rusmodern"]) .cardDescription {
+  font-size: var(--body-font-size);
+  line-height: 1.5;
+}
+:global([data-theme-style="rusmodern"]) .cardOutcome {
+  font-size: 18px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+:global([data-theme-style="rusmodern"]) .cardCta {
+  margin-top: 6px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+@media (min-width: 1025px) {
+  :global([data-theme-style="rusmodern"]) .catalogRow {
+    grid-template-columns: minmax(0, 0.43fr) minmax(0, 0.57fr);
+    align-items: start;
+    column-gap: clamp(28px, 4vw, 58px);
+  }
+}
+
+@media (max-width: 640px) {
+  :global([data-theme-style="rusmodern"]) .catalogRow {
+    padding: 15px;
+  }
+  :global([data-theme-style="rusmodern"]) .cardYear {
+    font-size: 13px;
+  }
+  :global([data-theme-style="rusmodern"]) .cardOutcome {
+    font-size: 15px;
+  }
+  :global([data-theme-style="rusmodern"]) .cardCta {
+    font-size: 14px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :global([data-theme-style="rusmodern"]) .catalogRow:hover {
+    border-color: var(--accent);
+    background: var(--bg-hover);
+  }
+}
+
+:global([data-theme-style="rusmodern"]) .catalogRow:active {
+  border-color: var(--accent);
+  background: var(--bg-pressed);
+}

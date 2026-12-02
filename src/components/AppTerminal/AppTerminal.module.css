@@ -159,3 +159,18 @@
     padding-inline: 12px;
   }
 }
+
+:global([data-theme-style="rusmodern"]) .console {
+  background: var(--bg-surface);
+  border-radius: 14px;
+}
+:global([data-theme-style="rusmodern"]) .layout code,
+:global([data-theme-style="rusmodern"]) .inputWrap {
+  font-family: var(--rus-mono);
+}
+:global([data-theme-style="rusmodern"]) .inputWrap input {
+  font-family: inherit;
+}
+:global([data-theme-style="rusmodern"]) .form button {
+  border-radius: 8px;
+}

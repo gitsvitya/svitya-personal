@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Language } from "../../types/domain";
 import Section from "../Section/Section";
+import { useSitePreferences } from "../SiteShell/SitePreferencesContext";
 import { executeCommand } from "./commands";
 import { MAX_INPUT, saveCommand, useTerminalHistory, type HistoryEntry } from "./history";
 import styles from "./AppTerminal.module.css";
@@ -20,6 +21,8 @@ const copy = {
     retry: "Скачать ещё раз",
     cv: "Резюме",
     cleared: "История очищена.",
+    rusmodern: "Тема «Русский модерн» включена.",
+    system: "Включена системная тема.",
     examples: "Примеры",
   },
   en: {
@@ -34,6 +37,8 @@ const copy = {
     retry: "Download again",
     cv: "CV",
     cleared: "History cleared.",
+    rusmodern: "Russian Art Nouveau theme enabled.",
+    system: "System theme enabled.",
     examples: "Examples",
   },
 };
@@ -48,6 +53,7 @@ function TerminalReply({
   const { result, language } = entry;
   const text = copy[language];
   if (result.kind === "error") return <p>{result.text}</p>;
+  if (result.kind === "theme") return <p>{text[result.preference]}</p>;
   if (result.kind === "download") {
     return (
       <p>
@@ -95,6 +101,7 @@ function TerminalReply({
 
 export default function AppTerminal({ language }: { language: Language }) {
   const text = copy[language];
+  const { setTheme } = useSitePreferences();
   const history = useTerminalHistory();
   const [input, setInput] = useState("");
   const [announcement, setAnnouncement] = useState("");
@@ -115,6 +122,7 @@ export default function AppTerminal({ language }: { language: Language }) {
     const command = input.trim();
     const result = executeCommand(command, language);
     if (result.kind === "empty") return;
+    if (result.kind === "theme") setTheme(result.preference);
     if (result.kind === "download") {
       const link = document.createElement("a");
       link.href = result.href;

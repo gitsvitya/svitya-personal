@@ -5,7 +5,7 @@ import type { Language, Theme, ThemePreference } from "../../types/domain";
 
 type SitePreferences = {
   theme: Theme;
-  themePreference: ThemePreference;
+  themePreference: ThemePreference | null;
   setTheme: Dispatch<SetStateAction<ThemePreference>>;
   language: Language;
   changeLanguage: (language: Language) => void;

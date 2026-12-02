@@ -74,7 +74,8 @@ function AppAboutMe({ text, language }: AppAboutMeProps) {
       </div>
       <div className={styles.contact}>
         <p className={styles.contactBody}>
-          {text.about.invitation} {text.about.invitationDetail}
+          <span className={styles.invitation}>{text.about.invitation}</span>{" "}
+          <span>{text.about.invitationDetail}</span>
         </p>
         <a
           className={`button-control button-primary arrow-link ${styles.contactLink}`}

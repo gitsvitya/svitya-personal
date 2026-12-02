@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { getDownloadFilename } from "../src/utils/downloads";
 import { expectSuggestedFilename } from "./helpers/downloads";
 
@@ -32,7 +32,7 @@ for (const language of ["ru", "en"] as const) {
     const log = main.getByRole("log");
     await command.fill("/help");
     await command.press("Enter");
-    for (const name of ["/help", "/cv", "/clear"]) {
+    for (const name of ["/help", "/cv", "/clear", "/experemental_theme_rusmodern"]) {
       await expect(log).toContainText(name);
     }
     await command.fill("/clear");
@@ -44,6 +44,85 @@ for (const language of ["ru", "en"] as const) {
     await page.reload();
     await expect(command).toBeVisible();
     await expect(log).not.toContainText("/cv");
+  });
+}
+
+async function setRusmodernInTerminal(page: Page, enabled: boolean) {
+  const input = page.getByRole("main").getByRole("textbox");
+  await input.fill(`/experemental_theme_rusmodern ${enabled ? 1 : 0}`);
+  await input.press("Enter");
+}
+
+test("keeps Russian Modern after reload, follows the OS and resets to System on command", async ({
+  context,
+  page,
+  baseURL,
+}) => {
+  await context.addCookies([{ name: "theme", value: "dark", url: baseURL! }]);
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/ru/terminal");
+  const root = page.locator("html");
+  await expect(root).toHaveAttribute("data-theme", "dark");
+
+  await setRusmodernInTerminal(page, true);
+  await expect(root).toHaveAttribute("data-theme-style", "rusmodern");
+  await expect(root).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(242, 231, 206)");
+  await page.goto("/en/settings");
+  await page.reload();
+  const choices = page.locator("[data-theme-choice]");
+  await expect(choices).toHaveCount(3);
+  await expect(page.locator('[data-theme-choice][aria-pressed="false"]')).toHaveCount(3);
+  await expect(root).toHaveAttribute("data-theme-style", "rusmodern");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(29, 56, 61)");
+
+  await page.goto("/en/terminal");
+  await setRusmodernInTerminal(page, false);
+  await expect(root).not.toHaveAttribute("data-theme-style", "rusmodern");
+  await page.goto("/en/settings");
+  await expect(page.locator('[data-theme-choice="system"]')).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(root).toHaveAttribute("data-theme", "light");
+});
+
+test("shows no standard theme as selected before settings hydrates in Russian Modern", async ({
+  context,
+  page,
+  baseURL,
+}) => {
+  await context.addCookies([{ name: "theme", value: "rusmodern", url: baseURL! }]);
+  await page.route(/\.js(?:\?|$)/, (route) => route.abort());
+  await page.goto("/ru/settings", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme-style", "rusmodern");
+  await expect(page.locator('[data-theme-choice][aria-pressed="false"]')).toHaveCount(3);
+});
+
+for (const choice of ["light", "dark", "system"] as const) {
+  test(`selecting ${choice} exits Russian Modern even after terminal history is restored`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/en/terminal");
+    const root = page.locator("html");
+    await setRusmodernInTerminal(page, true);
+    await expect(root).toHaveAttribute("data-theme-style", "rusmodern");
+
+    await page.goto("/en/settings");
+    const selected = page.locator(`[data-theme-choice="${choice}"]`);
+    await selected.click();
+    await expect(selected).toHaveAttribute("aria-pressed", "true");
+    await expect(root).not.toHaveAttribute("data-theme-style", "rusmodern");
+    await page.goto("/en/terminal");
+    await expect(page.getByRole("log")).toContainText("/experemental_theme_rusmodern 1");
+    await expect(root).not.toHaveAttribute("data-theme-style", "rusmodern");
+    await expect(root).toHaveAttribute("data-theme", choice === "system" ? "light" : choice);
+    await page.goto("/en/settings");
+    await expect(selected).toHaveAttribute("aria-pressed", "true");
   });
 }
 

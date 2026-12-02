@@ -165,3 +165,170 @@
     flex-basis: 100%;
   }
 }
+
+:global([data-theme-style="rusmodern"]) .container:global(.layout-container) {
+  gap: clamp(20px, 2.5vw, 36px);
+  max-width: var(--layout-max-width);
+  padding-top: clamp(16px, 3vw, 44px);
+}
+
+:global([data-theme-style="rusmodern"]) .hero,
+:global([data-theme-style="rusmodern"]) .contact {
+  border: 1px solid var(--border-color);
+  border-radius: 3px;
+}
+
+:global([data-theme-style="rusmodern"]) .hero {
+  --about-columns: minmax(0, 0.37fr) minmax(0, 1fr);
+  --about-gutter: clamp(32px, 4.45vw, 64px);
+  padding: 38px clamp(24px, 2.8vw, 40px);
+  background: var(--bg-surface);
+}
+
+:global([data-theme-style="rusmodern"]) .identity {
+  --portrait-size: clamp(210px, 18.9vw, 272px);
+  position: relative;
+  justify-self: start;
+  margin-inline-start: clamp(12px, 2.3vw, 33px);
+  width: var(--portrait-size);
+}
+
+:global([data-theme-style="rusmodern"]) .identity::before,
+:global([data-theme-style="rusmodern"]) .identity::after,
+:global([data-theme-style="rusmodern"]) .contact::before,
+:global([data-theme-style="rusmodern"]) .contact::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 26%;
+  aspect-ratio: 1;
+  background: var(--rus-corner) center / contain no-repeat;
+  pointer-events: none;
+}
+
+:global([data-theme-style="rusmodern"]) .identity::after,
+:global([data-theme-style="rusmodern"]) .contact::after {
+  inset: auto 0 0 auto;
+  transform: rotate(180deg);
+}
+
+:global([data-theme-style="rusmodern"]) .photo {
+  width: 100%;
+  height: auto;
+  padding: 8px;
+  border: 1px solid var(--border-color);
+  background: radial-gradient(
+    circle closest-side,
+    var(--bg-surface) calc(100% - 5px),
+    var(--accent) calc(100% - 4px),
+    var(--rus-soft) calc(100% - 3px)
+  );
+}
+
+:global([data-theme-style="rusmodern"]) .header,
+:global([data-theme-style="rusmodern"]) .invitation {
+  font: 400 clamp(42px, 5.14vw, 74px)/1.32 var(--rus-display);
+  letter-spacing: normal;
+}
+
+:global([data-theme-style="rusmodern"]) .heading {
+  gap: 8px;
+}
+:global([data-theme-style="rusmodern"]) .overview {
+  gap: 20px;
+}
+
+:global([data-theme-style="rusmodern"]) .subheader {
+  font-size: clamp(21px, 2.15vw, 31px);
+  font-weight: 600;
+  line-height: 1.32;
+}
+
+:global([data-theme-style="rusmodern"]) .paragraph {
+  line-height: 1.55;
+}
+:global([data-theme-style="rusmodern"]) .actions a {
+  min-height: 48px;
+}
+
+:global([data-theme-style="rusmodern"]) .contact {
+  position: relative;
+  padding: clamp(24px, 2.8vw, 40px);
+  background: var(--rus-soft);
+}
+
+:global([data-theme-style="rusmodern"]) .contact::before,
+:global([data-theme-style="rusmodern"]) .contact::after {
+  margin: 3px;
+  width: 26px;
+}
+
+:global([data-theme-style="rusmodern"]) .contactBody {
+  color: var(--text-subtle);
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+:global([data-theme-style="rusmodern"]) .invitation {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--text-primary);
+  font-size: clamp(25px, 2.5vw, 36px);
+}
+
+:global([data-theme-style="rusmodern"]) .contactLink {
+  min-height: 48px;
+}
+
+@media (min-width: 641px) {
+  :global([data-theme-style="rusmodern"]) .actions a:first-child {
+    min-width: 204px;
+  }
+  :global([data-theme-style="rusmodern"]) .actions a:nth-child(2) {
+    min-width: 189px;
+  }
+  :global([data-theme-style="rusmodern"]) .contactLink {
+    min-width: 223px;
+  }
+}
+
+@media (max-width: 1024px) {
+  :global([data-theme-style="rusmodern"]) .hero {
+    --about-columns: minmax(0, 1fr);
+    row-gap: 23px;
+    background-image: var(--rus-ornament);
+    background-size: 140px auto;
+    background-position: 258px 116px;
+    background-repeat: no-repeat;
+  }
+  :global([data-theme-style="rusmodern"]) .identity {
+    --portrait-size: 192px;
+    margin-inline-start: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  :global([data-theme-style="rusmodern"]) .hero {
+    padding: 22px 17px 20px;
+    background-size: min(30%, 110px) auto;
+    background-position: 172px 74px;
+  }
+  :global([data-theme-style="rusmodern"]) .identity {
+    --portrait-size: 134px;
+  }
+  :global([data-theme-style="rusmodern"]) .overview {
+    gap: 16px;
+  }
+  :global([data-theme-style="rusmodern"]) .paragraph,
+  :global([data-theme-style="rusmodern"]) .contactBody {
+    font-size: 16px;
+  }
+  :global([data-theme-style="rusmodern"]) .contact {
+    padding: 22px 17px;
+  }
+  :global([data-theme-style="rusmodern"]) .contact::before,
+  :global([data-theme-style="rusmodern"]) .contact::after {
+    width: 15px;
+  }
+}

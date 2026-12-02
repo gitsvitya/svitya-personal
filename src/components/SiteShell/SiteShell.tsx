@@ -116,7 +116,7 @@ function SiteShell({
         }}
       >
         <RouteStatusContext.Provider value={setNotFoundPath}>
-          <div className={styles.page}>
+          <div className={styles.page} data-section={isNotFound ? undefined : activePath}>
             <AppHeader
               text={text}
               language={language}

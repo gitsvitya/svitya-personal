@@ -15,3 +15,8 @@
 .showModalOverlay {
   opacity: var(--overlay-opacity);
 }
+
+:global([data-theme-style="rusmodern"]) .modalOverlay {
+  --overlay-base: #15130f;
+  --overlay-opacity: 0.65;
+}

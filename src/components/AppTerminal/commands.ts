@@ -15,6 +15,7 @@ export type CommandResult =
   | { kind: "clear" }
   | { kind: "error"; text: string }
   | { kind: "help"; entries: HelpEntry[] }
+  | { kind: "theme"; preference: "rusmodern" | "system" }
   | { kind: "download"; href: string; filename: string; language: Language; format: CvFormat };
 
 type Command = {
@@ -24,6 +25,8 @@ type Command = {
   examples: string[];
   run: (args: string[], language: Language) => CommandResult | undefined;
 };
+
+const rusmodernCommand = "/experemental_theme_rusmodern";
 
 const commands: Command[] = [
   {
@@ -45,6 +48,20 @@ const commands: Command[] = [
     },
     examples: ["/cv", "/cv en docx", "/cv pdf"],
     run: downloadCv,
+  },
+  {
+    name: rusmodernCommand,
+    syntax: { ru: "<1|0>", en: "<1|0>" },
+    description: {
+      ru: "Включить тему «Русский модерн» (1) или вернуться к системной теме (0).",
+      en: "Enable the Russian Art Nouveau theme (1) or return to the system theme (0).",
+    },
+    examples: [`${rusmodernCommand} 1`, `${rusmodernCommand} 0`],
+    run: (args) => {
+      const [value] = args;
+      if (args.length !== 1 || (value !== "1" && value !== "0")) return undefined;
+      return { kind: "theme", preference: value === "1" ? "rusmodern" : "system" };
+    },
   },
   {
     name: "/clear",
