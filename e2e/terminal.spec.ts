@@ -261,29 +261,17 @@ test("restores previously cleared screens and recalls the supported clear comman
   await expect(log).not.toContainText("List commands or show help");
 });
 
-test("completes a unique command with Tab and keeps native Tab navigation otherwise", async ({
-  page,
-}) => {
+test("Tab moves focus out of the command field without changing its contents", async ({ page }) => {
   await page.goto("/en/terminal");
   const input = page.getByRole("textbox", { name: "Command", exact: true });
-  const log = page.getByRole("log");
-  await input.fill("/set_t");
-  await input.press("Tab");
-  await expect(input).toHaveValue("/set_theme");
-  await expect(input).toBeFocused();
-  await expect(log).toBeEmpty();
 
-  await input.fill("/cle");
-  await input.press("Tab");
-  await expect(input).toHaveValue("/clear");
-
-  for (const prefix of ["/c", "/clean", "set_t", "unknown", "/set_theme", ""]) {
-    await input.fill(prefix);
+  for (const draft of ["/set_t", "/cle", "/c", "/set_theme 3", ""]) {
+    await input.fill(draft);
     await input.press("Tab");
-    await expect(input).toHaveValue(prefix);
+    await expect(input).toHaveValue(draft);
     await expect(input).not.toBeFocused();
   }
-  await expect(log).toBeEmpty();
+  await expect(page.getByRole("log")).toBeEmpty();
 });
 
 for (const viewport of [

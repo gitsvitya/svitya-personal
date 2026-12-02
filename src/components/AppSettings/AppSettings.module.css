@@ -84,6 +84,23 @@
   line-height: 24px;
   color: var(--text-subtle);
 }
+.hint a {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.hint a:active,
+.hint a:focus-visible {
+  color: var(--accent);
+}
+.hint a:focus-visible {
+  outline: var(--focus-ring-width) solid var(--accent);
+  outline-offset: var(--focus-ring-offset);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hint a:hover {
+    color: var(--accent);
+  }
+}
 .cookieBannerButton {
   flex: none;
   width: 266px;
@@ -122,6 +139,10 @@
 }
 :global([data-theme-style="rusmodern"]) .row h2 {
   font-size: clamp(20px, 2vw, 23px);
+  font-weight: 600;
+}
+:global([data-theme-style="rusmodern"]) .hint a {
+  color: var(--accent);
   font-weight: 600;
 }
 :global([data-theme-style="rusmodern"]) .segments {

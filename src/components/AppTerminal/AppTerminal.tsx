@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import type { Language } from "../../types/domain";
 import Section from "../Section/Section";
 import { useSitePreferences } from "../SiteShell/SitePreferencesContext";
-import { completeCommand, executeCommand } from "./commands";
+import { executeCommand } from "./commands";
 import { MAX_INPUT, saveCommand, useTerminalHistory, type HistoryEntry } from "./history";
 import styles from "./AppTerminal.module.css";
 
@@ -143,15 +143,6 @@ export default function AppTerminal({ language }: { language: Language }) {
       event.shiftKey
     )
       return;
-
-    if (event.key === "Tab") {
-      const completion = completeCommand(input);
-      if (completion) {
-        event.preventDefault();
-        editInput(completion);
-      }
-      return;
-    }
 
     if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
     const current = recall.current;

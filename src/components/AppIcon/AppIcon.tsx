@@ -2,7 +2,7 @@ export default function AppIcon({
   name,
   className,
 }: {
-  name: "telegram" | "instagram" | "linkedin" | "email" | "settings" | "cookie";
+  name: "telegram" | "instagram" | "linkedin" | "email" | "terminal" | "settings" | "cookie";
   className?: string;
 }) {
   return (
@@ -40,6 +40,12 @@ export default function AppIcon({
         <>
           <rect x="3" y="5" width="18" height="14" rx="2" />
           <path d="m3.5 6 8.5 6.5L20.5 6" />
+        </>
+      )}
+      {name === "terminal" && (
+        <>
+          <rect x="3" y="4.5" width="18" height="15" rx="2" />
+          <path d="m7 9 3 3-3 3m6 0h4" />
         </>
       )}
       {name === "settings" && (

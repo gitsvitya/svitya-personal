@@ -107,11 +107,11 @@
   width: 44px;
   padding: 9px;
 }
-.settingsIcon {
+.linkIcon {
   width: 26px;
   height: 26px;
 }
-.settingsLabel {
+.iconLabel {
   display: none;
 }
 .languages {
@@ -213,10 +213,10 @@
   .iconLink {
     width: 100%;
   }
-  .settingsIcon {
+  .linkIcon {
     display: none;
   }
-  .settingsLabel {
+  .iconLabel {
     display: inline;
   }
 }

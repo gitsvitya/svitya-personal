@@ -1,8 +1,10 @@
 "use client";
 
 import { getTranslations } from "../../content/ui-text";
+import { buildLocalizedPath } from "../../utils/routing";
 import Section from "../Section/Section";
 import { useSitePreferences } from "../SiteShell/SitePreferencesContext";
+import TransitionLink from "../SiteShell/TransitionLink";
 import styles from "./AppSettings.module.css";
 
 export default function AppSettings() {
@@ -66,7 +68,13 @@ export default function AppSettings() {
             ))}
           </div>
           <p id="theme-hint" className={styles.hint}>
-            {ru ? "«Система» использует тему браузера." : "System follows your browser’s theme."}
+            {ru
+              ? "«Система» использует тему браузера. Экспериментальные темы можно включить в "
+              : "System follows your browser’s theme. You can enable experimental themes in the "}
+            <TransitionLink href={buildLocalizedPath(language, "/terminal")}>
+              {ru ? "терминале" : "terminal"}
+            </TransitionLink>
+            .
           </p>
         </section>
         <section className={styles.row} aria-labelledby="cookies-heading">

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Language } from "../../types/domain";
-import { completeCommand, executeCommand } from "./commands";
+import { executeCommand } from "./commands";
 
 describe("terminal commands", () => {
   it.each(["ru", "en"] as const)("documents each registered command in %s", (language) => {
@@ -131,34 +131,5 @@ describe("terminal commands", () => {
         text: expect.stringContaining("/help"),
       });
     }
-  });
-});
-
-describe("terminal command completion", () => {
-  it.each([
-    ["/SET_T", "/set_theme"],
-    [" /he", " /help"],
-    ["/cl", "/clear"],
-    ["/clea", "/clear"],
-  ])("completes %j to %j", (prefix, expected) => {
-    expect(completeCommand(prefix)).toBe(expected);
-  });
-
-  it.each([
-    "",
-    "/",
-    "/c",
-    "/clean",
-    "set_t",
-    "/set_theme",
-    "/unknown",
-    "set_theme",
-    "SET_THEME",
-    "set_theme ",
-    "set_theme 2",
-    "/cv en",
-    "/expe",
-  ])("leaves %j unchanged", (prefix) => {
-    expect(completeCommand(prefix)).toBeNull();
   });
 });

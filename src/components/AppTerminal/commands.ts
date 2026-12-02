@@ -107,19 +107,9 @@ const commands: Command[] = [
 ];
 
 const listedCommands = commands.filter((command) => !command.hidden);
-const completionNames = listedCommands.map(({ name }) => name);
 
 function findCommand(name: string) {
   return commands.find((command) => command.name === name);
-}
-
-export function completeCommand(input: string): string | null {
-  const prefix = input.trimStart().toLowerCase();
-  if (!prefix || prefix === "/" || /\s/.test(prefix)) return null;
-  const matches = completionNames.filter((name) => name.startsWith(prefix));
-  const [name] = matches;
-  if (matches.length !== 1 || !name || name === prefix) return null;
-  return input.slice(0, -prefix.length) + name;
 }
 
 function usage(command: Command, language: Language): string {

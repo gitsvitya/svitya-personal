@@ -23,13 +23,17 @@ function AppHeader({ text, language, activePath, onNavigate }: AppHeaderProps) {
   const menuRef = useRef<HTMLDetailsElement>(null);
   const menuButtonRef = useRef<HTMLElement>(null);
   const previousPath = useRef(pathname);
-  const navigationItems: Array<{ path: SectionPath; label: string }> = [
+  const navigationItems: Array<{
+    path: SectionPath;
+    label: string;
+    icon?: "terminal" | "settings";
+  }> = [
     { path: "/about", label: text.sections.about },
     { path: "/work", label: text.navigation.work },
     { path: "/projects", label: text.sections.projects },
     { path: "/activities", label: text.sections.activities },
-    { path: "/terminal", label: text.sections.terminal },
-    { path: "/settings", label: text.sections.settings },
+    { path: "/terminal", label: text.sections.terminal, icon: "terminal" },
+    { path: "/settings", label: text.sections.settings, icon: "settings" },
   ];
 
   useLayoutEffect(() => {
@@ -99,7 +103,7 @@ function AppHeader({ text, language, activePath, onNavigate }: AppHeaderProps) {
               </span>
             </summary>
             <ul id="app-nav-list" className={styles.listItems}>
-              {navigationItems.map(({ path, label }) => {
+              {navigationItems.map(({ path, label, icon }) => {
                 const isActive = activePath === path;
                 return (
                   <li
@@ -107,17 +111,17 @@ function AppHeader({ text, language, activePath, onNavigate }: AppHeaderProps) {
                     className={`${styles.listItem} ${isActive ? styles.listItemActive : ""}`}
                   >
                     <Link
-                      className={`${styles.listItemLink} ${path === "/settings" ? styles.iconLink : ""} ${isActive ? styles.listItemLinkActive : ""}`}
+                      className={`${styles.listItemLink} ${icon ? styles.iconLink : ""} ${isActive ? styles.listItemLinkActive : ""}`}
                       href={buildLocalizedPath(language, path)}
                       aria-current={isActive ? "page" : undefined}
-                      aria-label={path === "/settings" ? label : undefined}
-                      title={path === "/settings" ? label : undefined}
+                      aria-label={icon ? label : undefined}
+                      title={icon ? label : undefined}
                       onClick={(event) => handleNavigation(event, path)}
                     >
-                      {path === "/settings" ? (
+                      {icon ? (
                         <>
-                          <AppIcon name="settings" className={styles.settingsIcon} />
-                          <span className={styles.settingsLabel}>{label}</span>
+                          <AppIcon name={icon} className={styles.linkIcon} />
+                          <span className={styles.iconLabel}>{label}</span>
                         </>
                       ) : (
                         <span key={language} className="route-reveal">
