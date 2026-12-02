@@ -16,7 +16,7 @@ test("publishes indexable, localized HTML for every canonical URL in the sitemap
       ),
     await sitemap.text()
   );
-  expect(locations).toHaveLength(30);
+  expect(locations).toHaveLength(32);
   expect(new Set(locations).size).toBe(locations.length);
 
   for (const location of locations) {

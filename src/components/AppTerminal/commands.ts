@@ -1,0 +1,123 @@
+import type { Language } from "../../types/domain";
+import { getDownloadFilename } from "../../utils/downloads";
+
+type CvFormat = "pdf" | "docx";
+
+export type HelpEntry = {
+  name: string;
+  usage: string;
+  description: string;
+  examples: string[];
+};
+
+export type CommandResult =
+  | { kind: "empty" }
+  | { kind: "clear" }
+  | { kind: "error"; text: string }
+  | { kind: "help"; entries: HelpEntry[] }
+  | { kind: "download"; href: string; filename: string; language: Language; format: CvFormat };
+
+type Command = {
+  name: string;
+  syntax?: Record<Language, string>;
+  description: Record<Language, string>;
+  examples: string[];
+  run: (args: string[], language: Language) => CommandResult | undefined;
+};
+
+const commands: Command[] = [
+  {
+    name: "/help",
+    syntax: { ru: "[команда]", en: "[command]" },
+    description: {
+      ru: "Показать список команд или справку по одной команде.",
+      en: "List commands or show help for one command.",
+    },
+    examples: ["/help", "/help cv"],
+    run: showHelp,
+  },
+  {
+    name: "/cv",
+    syntax: { ru: "[ru|en] [pdf|docx]", en: "[ru|en] [pdf|docx]" },
+    description: {
+      ru: "Скачать мое резюме. По умолчанию — PDF на языке страницы.",
+      en: "Download my CV. The default is a PDF in the page language.",
+    },
+    examples: ["/cv", "/cv en docx", "/cv pdf"],
+    run: downloadCv,
+  },
+  {
+    name: "/clear",
+    description: { ru: "Очистить историю терминала.", en: "Clear the terminal history." },
+    examples: ["/clear"],
+    run: (args) => (args.length === 0 ? { kind: "clear" } : undefined),
+  },
+];
+
+function usage(command: Command, language: Language): string {
+  return command.syntax ? `${command.name} ${command.syntax[language]}` : command.name;
+}
+
+function helpEntry(command: Command, language: Language): HelpEntry {
+  return {
+    name: command.name,
+    usage: usage(command, language),
+    description: command.description[language],
+    examples: command.examples,
+  };
+}
+
+function unknownCommand(language: Language): CommandResult {
+  return {
+    kind: "error",
+    text:
+      language === "ru"
+        ? "Неизвестная команда. Введите /help для списка команд."
+        : "Unknown command. Type /help to list commands.",
+  };
+}
+
+function showHelp(args: string[], language: Language): CommandResult | undefined {
+  const [target] = args;
+  if (!target) {
+    return { kind: "help", entries: commands.map((command) => helpEntry(command, language)) };
+  }
+  if (args.length > 1) return undefined;
+  const name = target.startsWith("/") ? target : `/${target}`;
+  const command = commands.find((entry) => entry.name === name);
+  return command
+    ? { kind: "help", entries: [helpEntry(command, language)] }
+    : unknownCommand(language);
+}
+
+const cvPath = {
+  ru: "/cv/ru/CV_Строков_Виктор",
+  en: "/cv/en/CV_Strokov_Victor",
+} satisfies Record<Language, string>;
+
+function downloadCv(args: string[], pageLanguage: Language): CommandResult | undefined {
+  const [first, second] = args;
+  const hasLanguage = first === "ru" || first === "en";
+  if (args.length > (hasLanguage ? 2 : 1)) return undefined;
+  const language = hasLanguage ? first : pageLanguage;
+  const format = (hasLanguage ? second : first) ?? "pdf";
+  if (format !== "pdf" && format !== "docx") return undefined;
+  const href = `${cvPath[language]}.${format}`;
+  return { kind: "download", href, filename: getDownloadFilename(href), language, format };
+}
+
+export function executeCommand(input: string, language: Language): CommandResult {
+  const [name, ...args] = input.trim().toLowerCase().split(/\s+/);
+  if (!name) return { kind: "empty" };
+  const command = commands.find((entry) => entry.name === name);
+  if (!command) return unknownCommand(language);
+  return (
+    command.run(args, language) ?? {
+      kind: "error",
+      text:
+        language === "ru"
+          ? `Формат команды: ${usage(command, language)}`
+          : `Usage: ${usage(command, language)}`,
+    }
+  );
+}

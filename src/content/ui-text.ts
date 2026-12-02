@@ -23,6 +23,7 @@ export const uiText = {
       work: "Опыт работы",
       projects: "Проекты",
       activities: "Увлечения",
+      terminal: "Терминал",
       settings: "Настройки",
     },
     settings: {
@@ -103,6 +104,7 @@ export const uiText = {
       work: "Work experience",
       projects: "Projects",
       activities: "Interests",
+      terminal: "Terminal",
       settings: "Settings",
     },
     settings: {

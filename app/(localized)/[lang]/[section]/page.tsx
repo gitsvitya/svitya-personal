@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import AppSettings from "@/src/components/AppSettings/AppSettings";
 import AppAboutMe from "@/src/components/AppAboutMe/AppAboutMe";
+import AppTerminal from "@/src/components/AppTerminal/AppTerminal";
 import PortfolioSection from "@/src/components/PortfolioSection/PortfolioSection";
 import { getTranslations } from "@/src/content/ui-text";
 import {
@@ -31,11 +32,14 @@ export default async function LocalizedSectionPage({ params }: LocalizedSectionP
 
   const text = getTranslations(language);
 
-  return section === "about" ? (
-    <AppAboutMe text={text} language={language} />
-  ) : section === "settings" ? (
-    <AppSettings />
-  ) : (
-    <PortfolioSection section={section} language={language} text={text} />
-  );
+  switch (section) {
+    case "about":
+      return <AppAboutMe text={text} language={language} />;
+    case "settings":
+      return <AppSettings />;
+    case "terminal":
+      return <AppTerminal language={language} />;
+    default:
+      return <PortfolioSection section={section} language={language} text={text} />;
+  }
 }

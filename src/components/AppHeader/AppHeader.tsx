@@ -28,6 +28,7 @@ function AppHeader({ text, language, activePath, onNavigate }: AppHeaderProps) {
     { path: "/work", label: text.navigation.work },
     { path: "/projects", label: text.sections.projects },
     { path: "/activities", label: text.sections.activities },
+    { path: "/terminal", label: text.sections.terminal },
     { path: "/settings", label: text.sections.settings },
   ];
 

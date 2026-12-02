@@ -231,11 +231,11 @@ for (const javaScriptEnabled of [true, false]) {
   test.describe(`desktop navigation with JavaScript ${javaScriptEnabled ? "enabled" : "disabled"}`, () => {
     test.use({ javaScriptEnabled });
 
-    test("exposes all five section links in keyboard order", async ({ browserName, page }) => {
+    test("exposes all six section links in keyboard order", async ({ browserName, page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto("/en/about");
       const links = page.getByRole("navigation", { name: "Sections" }).getByRole("link");
-      await expect(links).toHaveCount(5);
+      await expect(links).toHaveCount(6);
       await page.locator('header a[href="#main-content"]').focus();
       // macOS WebKit uses Option+Tab for links with default keyboard settings.
       const tabToLink =

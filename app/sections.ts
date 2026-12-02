@@ -69,6 +69,11 @@ export function isSupportedSection(value?: string | null): value is Section {
 
 const PAGE_COPY: PageCopyMap = {
   ru: {
+    terminal: {
+      title: "Терминал | Виктор Строков",
+      description:
+        "Терминал сайта Виктора Строкова. Введите /help, чтобы посмотреть список команд.",
+    },
     settings: {
       title: "Настройки | Виктор Строков",
       description: "Настройки темы, языка и cookie сайта.",
@@ -95,6 +100,11 @@ const PAGE_COPY: PageCopyMap = {
     },
   },
   en: {
+    terminal: {
+      title: "Terminal | Victor Strokov",
+      description:
+        "The terminal for Victor Strokov’s website. Type /help to see the available commands.",
+    },
     settings: {
       title: "Settings | Victor Strokov",
       description: "Site appearance, language and cookie notice.",
