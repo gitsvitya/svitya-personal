@@ -296,23 +296,7 @@
 }
 
 :global([data-theme-style="rusmodern"]) .companyIdentity {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 22px 20px;
-}
-
-:global([data-theme-style="rusmodern"]) .companyIdentity::after {
-  content: "";
-  grid-column: 2;
-  grid-row: 1;
-  width: min(100%, 145px);
-  height: 44px;
-  background: var(--rus-ornament) left center / contain no-repeat;
-}
-
-:global([data-theme-style="rusmodern"]) .companyBox {
-  grid-column: 1 / -1;
+  gap: 22px;
 }
 
 :global([data-theme-style="rusmodern"]) .companyName,
@@ -410,11 +394,7 @@
     gap: 24px;
   }
   :global([data-theme-style="rusmodern"]) .companyIdentity {
-    gap: 12px 20px;
-  }
-  :global([data-theme-style="rusmodern"]) .companyIdentity::after {
-    width: min(100%, 92px);
-    height: 32px;
+    gap: 12px;
   }
   :global([data-theme-style="rusmodern"]) .title {
     font-size: 18px;

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -3 155 41">
+  <style>
+    :root {
+      --stem: #887d5e;
+      --leaf: #74816c;
+      --accent: #a83d2e;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --stem: #b2b09a;
+        --leaf: #a4b495;
+        --accent: #d98a73;
+      }
+    }
+    path:target { fill: var(--accent); }
+  </style>
+  <g fill="none" stroke="var(--stem)" stroke-linecap="round">
+    <path d="M2 31c19 2 25-1 39-10C53 12 67 8 82 15c8 4 15 8 26 6 15-2 23-12 43-14" stroke-width="1.4"/>
+    <path d="M9 34c22 1 28-4 41-13 11-8 22-10 33-7" stroke-width=".8"/>
+  </g>
+  <g fill="var(--leaf)">
+    <path id="about" d="M29 28C19 29 12 24 8 16c11 0 18 5 21 12Z"/>
+    <path id="work" d="M49 17C46 9 52 2 61 0c0 8-5 14-12 17Z"/>
+    <path id="projects" d="M65 12c9 1 15 7 19 15-10-1-17-6-19-15Z"/>
+    <path id="activities" d="M87 17C84 9 89 3 98 0c1 8-4 14-11 17Z"/>
+    <path id="terminal" d="M110 21c8-2 17 3 21 11-10 2-18-3-21-11Z"/>
+    <path id="settings" d="M133 12c-1-8 5-13 14-14-2 8-7 13-14 14Z"/>
+  </g>
+</svg>

@@ -167,8 +167,9 @@
   top: 15px;
   left: 50%;
   transform: translateX(-50%);
-  width: 94px;
-  height: 24px;
+  width: var(--rus-branch-width);
+  aspect-ratio: 155 / 41;
+  pointer-events: none;
   background: var(--rus-ornament) center / contain no-repeat;
 }
 
@@ -193,13 +194,13 @@
 @media (max-width: 960px) {
   :global([data-theme-style="rusmodern"]) .container::after {
     left: 68%;
-    width: 76px;
   }
 }
 
 @media (max-width: 640px) {
   :global([data-theme-style="rusmodern"]) .container::after {
-    display: none;
+    top: 12px;
+    left: 50%;
   }
   :global([data-theme-style="rusmodern"]) .contactsBlock {
     align-items: flex-start;

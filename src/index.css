@@ -441,7 +441,8 @@ a:focus {
   --rus-mono: "IBM Plex Mono", ui-monospace, monospace;
   --font-body: "Golos Text", Arial, sans-serif;
   --rus-display: "Yeseva One", Georgia, serif;
-  --rus-ornament: url("/rusmodern/about.svg");
+  --rus-ornament: url("/rusmodern/branch.svg");
+  --rus-branch-width: clamp(68px, 8.2vw, 118px);
   --rus-corner: url("/rusmodern/corner.svg");
   --bg-page: #f2e7ce;
   --bg-surface: #faf4e6;
@@ -482,20 +483,23 @@ a:focus {
   --on-accent: #182e32;
 }
 
+[data-theme-style="rusmodern"] [data-section="/about"] {
+  --rus-ornament: url("/rusmodern/branch.svg#about");
+}
 [data-theme-style="rusmodern"] [data-section="/work"] {
-  --rus-ornament: url("/rusmodern/work.svg");
+  --rus-ornament: url("/rusmodern/branch.svg#work");
 }
 [data-theme-style="rusmodern"] [data-section="/projects"] {
-  --rus-ornament: url("/rusmodern/projects.svg");
+  --rus-ornament: url("/rusmodern/branch.svg#projects");
 }
 [data-theme-style="rusmodern"] [data-section="/activities"] {
-  --rus-ornament: url("/rusmodern/activities.svg");
-}
-[data-theme-style="rusmodern"] [data-section="/settings"] {
-  --rus-ornament: url("/rusmodern/settings.svg");
+  --rus-ornament: url("/rusmodern/branch.svg#activities");
 }
 [data-theme-style="rusmodern"] [data-section="/terminal"] {
-  --rus-ornament: url("/rusmodern/terminal.svg");
+  --rus-ornament: url("/rusmodern/branch.svg#terminal");
+}
+[data-theme-style="rusmodern"] [data-section="/settings"] {
+  --rus-ornament: url("/rusmodern/branch.svg#settings");
 }
 
 @media (max-width: 1024px) {
