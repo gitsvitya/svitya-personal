@@ -1,19 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import type { Language } from "../../types/domain";
 import Section from "../Section/Section";
 import { useSitePreferences } from "../SiteShell/SitePreferencesContext";
-import { executeCommand } from "./commands";
+import { completeCommand, executeCommand } from "./commands";
 import { MAX_INPUT, saveCommand, useTerminalHistory, type HistoryEntry } from "./history";
 import styles from "./AppTerminal.module.css";
 
 const copy = {
   ru: {
     title: "Терминал",
-    intro: "Это место для приколов и экспериментов с сайтом.",
+    intro: "Это место для экспериментальных функций сайта.",
     beforeHelp: "Введите",
-    afterHelp: ", чтобы увидеть список всех доступных команд.",
+    afterHelp: ", чтобы увидеть список доступных команд.",
     command: "Команда",
     run: "Выполнить",
     log: "История команд",
@@ -23,13 +23,15 @@ const copy = {
     cleared: "История очищена.",
     rusmodern: "Тема «Русский модерн» включена.",
     system: "Включена системная тема.",
+    light: "Включена светлая тема.",
+    dark: "Включена тёмная тема.",
     examples: "Примеры",
   },
   en: {
     title: "Terminal",
-    intro: "This is where I keep jokes and experiments for the site.",
+    intro: "This terminal is for experimental site features.",
     beforeHelp: "Type",
-    afterHelp: " to see all available commands.",
+    afterHelp: " to see the available commands.",
     command: "Command",
     run: "Run",
     log: "Command history",
@@ -39,6 +41,8 @@ const copy = {
     cleared: "History cleared.",
     rusmodern: "Russian Art Nouveau theme enabled.",
     system: "System theme enabled.",
+    light: "Light theme enabled.",
+    dark: "Dark theme enabled.",
     examples: "Examples",
   },
 };
@@ -74,6 +78,13 @@ function TerminalReply({
           </button>
           {" — "}
           {command.description}
+          {command.options && (
+            <ul className={styles.options}>
+              {command.options.map((option) => (
+                <li key={option}>{option}</li>
+              ))}
+            </ul>
+          )}
           {detailed && (
             <div className={styles.detail}>
               <code>{command.usage}</code>
@@ -107,14 +118,52 @@ export default function AppTerminal({ language }: { language: Language }) {
   const [announcement, setAnnouncement] = useState("");
   const field = useRef<HTMLInputElement>(null);
   const log = useRef<HTMLDivElement>(null);
+  const recall = useRef<{ index: number; draft: string } | null>(null);
 
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [history]);
 
+  function editInput(value: string) {
+    recall.current = null;
+    setInput(value);
+  }
+
   function selectCommand(command: string) {
-    setInput(command);
+    editInput(command);
     field.current?.focus();
+  }
+
+  function handleInputKey(event: KeyboardEvent<HTMLInputElement>) {
+    if (
+      event.nativeEvent.isComposing ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    )
+      return;
+
+    if (event.key === "Tab") {
+      const completion = completeCommand(input);
+      if (completion) {
+        event.preventDefault();
+        editInput(completion);
+      }
+      return;
+    }
+
+    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+    const current = recall.current;
+    if (!history.length || (event.key === "ArrowDown" && !current)) return;
+    event.preventDefault();
+
+    const draft = current?.draft ?? input;
+    const start = current?.index ?? history.length;
+    const index = event.key === "ArrowUp" ? Math.max(0, start - 1) : start + 1;
+    const entry = history[index];
+    recall.current = entry ? { index, draft } : null;
+    setInput(entry?.input ?? draft);
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -169,7 +218,8 @@ export default function AppTerminal({ language }: { language: Language }) {
               type="text"
               ref={field}
               value={input}
-              onChange={(event) => setInput(event.target.value)}
+              onChange={(event) => editInput(event.target.value)}
+              onKeyDown={handleInputKey}
               aria-label={text.command}
               placeholder={text.command}
               maxLength={MAX_INPUT}

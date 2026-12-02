@@ -1,4 +1,4 @@
-import type { Language } from "../../types/domain";
+import type { Language, ThemePreference } from "../../types/domain";
 import { getDownloadFilename } from "../../utils/downloads";
 
 type CvFormat = "pdf" | "docx";
@@ -6,6 +6,7 @@ type CvFormat = "pdf" | "docx";
 export type HelpEntry = {
   name: string;
   usage: string;
+  options?: string[];
   description: string;
   examples: string[];
 };
@@ -15,16 +16,31 @@ export type CommandResult =
   | { kind: "clear" }
   | { kind: "error"; text: string }
   | { kind: "help"; entries: HelpEntry[] }
-  | { kind: "theme"; preference: "rusmodern" | "system" }
+  | { kind: "theme"; preference: ThemePreference }
   | { kind: "download"; href: string; filename: string; language: Language; format: CvFormat };
 
 type Command = {
   name: string;
+  aliases?: string[];
+  hidden?: boolean;
+  options?: (language: Language) => string[];
   syntax?: Record<Language, string>;
   description: Record<Language, string>;
   examples: string[];
   run: (args: string[], language: Language) => CommandResult | undefined;
 };
+
+const themeOptions = [
+  { value: "0", preference: "system", ru: "Системная тема", en: "System theme" },
+  { value: "1", preference: "light", ru: "Светлая тема", en: "Light theme" },
+  { value: "2", preference: "dark", ru: "Тёмная тема", en: "Dark theme" },
+  {
+    value: "3",
+    preference: "rusmodern",
+    ru: "Русский модерн (экспериментальная)",
+    en: "Russian Art Nouveau (experimental)",
+  },
+] as const;
 
 const rusmodernCommand = "/experemental_theme_rusmodern";
 
@@ -50,7 +66,23 @@ const commands: Command[] = [
     run: downloadCv,
   },
   {
+    name: "set_theme",
+    aliases: ["/set_theme"],
+    syntax: { ru: "<0|1|2|3>", en: "<0|1|2|3>" },
+    description: { ru: "Установить тему оформления.", en: "Set the site theme." },
+    options: (language) => themeOptions.map((option) => `${option.value} — ${option[language]}`),
+    examples: ["set_theme 3", "set_theme 0"],
+    run: (args) => {
+      const option = themeOptions.find(({ value }) => value === args[0]);
+      return args.length === 1 && option
+        ? { kind: "theme", preference: option.preference }
+        : undefined;
+    },
+  },
+  {
+    // Keep old commands and saved terminal sessions readable.
     name: rusmodernCommand,
+    hidden: true,
     syntax: { ru: "<1|0>", en: "<1|0>" },
     description: {
       ru: "Включить тему «Русский модерн» (1) или вернуться к системной теме (0).",
@@ -71,6 +103,22 @@ const commands: Command[] = [
   },
 ];
 
+const listedCommands = commands.filter((command) => !command.hidden);
+const completionNames = listedCommands.flatMap(({ name, aliases = [] }) => [name, ...aliases]);
+
+function findCommand(name: string) {
+  return commands.find((command) => command.name === name || command.aliases?.includes(name));
+}
+
+export function completeCommand(input: string): string | null {
+  const prefix = input.trimStart().toLowerCase();
+  if (!prefix || prefix === "/" || /\s/.test(prefix)) return null;
+  const matches = completionNames.filter((name) => name.startsWith(prefix));
+  const [name] = matches;
+  if (matches.length !== 1 || !name || name === prefix) return null;
+  return input.slice(0, -prefix.length) + name;
+}
+
 function usage(command: Command, language: Language): string {
   return command.syntax ? `${command.name} ${command.syntax[language]}` : command.name;
 }
@@ -79,6 +127,7 @@ function helpEntry(command: Command, language: Language): HelpEntry {
   return {
     name: command.name,
     usage: usage(command, language),
+    options: command.options?.(language),
     description: command.description[language],
     examples: command.examples,
   };
@@ -97,11 +146,10 @@ function unknownCommand(language: Language): CommandResult {
 function showHelp(args: string[], language: Language): CommandResult | undefined {
   const [target] = args;
   if (!target) {
-    return { kind: "help", entries: commands.map((command) => helpEntry(command, language)) };
+    return { kind: "help", entries: listedCommands.map((command) => helpEntry(command, language)) };
   }
   if (args.length > 1) return undefined;
-  const name = target.startsWith("/") ? target : `/${target}`;
-  const command = commands.find((entry) => entry.name === name);
+  const command = findCommand(target) ?? findCommand(`/${target}`);
   return command
     ? { kind: "help", entries: [helpEntry(command, language)] }
     : unknownCommand(language);
@@ -126,7 +174,7 @@ function downloadCv(args: string[], pageLanguage: Language): CommandResult | und
 export function executeCommand(input: string, language: Language): CommandResult {
   const [name, ...args] = input.trim().toLowerCase().split(/\s+/);
   if (!name) return { kind: "empty" };
-  const command = commands.find((entry) => entry.name === name);
+  const command = findCommand(name);
   if (!command) return unknownCommand(language);
   return (
     command.run(args, language) ?? {

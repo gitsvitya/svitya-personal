@@ -18,13 +18,12 @@ for (const language of ["ru", "en"] as const) {
     await expect(page).toHaveURL(new RegExp(`/${language}/terminal$`));
     const main = page.getByRole("main");
     await expect(main.getByRole("heading", { name: title, level: 1 })).toBeVisible();
-    const introduction =
+    const introduction = main.getByText(
       language === "ru"
-        ? main.getByText(
-            "Это место для приколов и экспериментов с сайтом. Введите /help, чтобы увидеть список всех доступных команд.",
-            { exact: true }
-          )
-        : main.getByText(/experiment/i).first();
+        ? "Это место для экспериментальных функций сайта. Введите /help, чтобы увидеть список доступных команд."
+        : "This terminal is for experimental site features. Type /help to see the available commands.",
+      { exact: true }
+    );
     await expect(introduction).toBeVisible();
     await expect(main.getByText(/\/help/i).first()).toBeVisible();
 
@@ -32,9 +31,27 @@ for (const language of ["ru", "en"] as const) {
     const log = main.getByRole("log");
     await command.fill("/help");
     await command.press("Enter");
-    for (const name of ["/help", "/cv", "/clear", "/experemental_theme_rusmodern"]) {
-      await expect(log).toContainText(name);
+    for (const name of ["/help", "/cv", "/clear", "set_theme"]) {
+      await expect(log.getByRole("button", { name, exact: true })).toBeVisible();
     }
+    const options =
+      language === "ru"
+        ? [
+            /0\s*[-–—:]?\s*системная/i,
+            /1\s*[-–—:]?\s*светлая/i,
+            /2\s*[-–—:]?\s*т[её]мная/i,
+            /3\s*[-–—:]?\s*русский модерн.*экспериментальн/i,
+          ]
+        : [
+            /0\s*[-–—:]?\s*system/i,
+            /1\s*[-–—:]?\s*light/i,
+            /2\s*[-–—:]?\s*dark/i,
+            /3\s*[-–—:]?\s*russian art nouveau.*experimental/i,
+          ];
+    for (const option of options) {
+      await expect(log).toContainText(option);
+    }
+    await expect(log).not.toContainText("/experemental_theme_rusmodern");
     await command.fill("/clear");
     await main.locator("form").getByRole("button").click();
     await expect(log).not.toContainText("/cv");
@@ -47,24 +64,23 @@ for (const language of ["ru", "en"] as const) {
   });
 }
 
-async function setRusmodernInTerminal(page: Page, enabled: boolean) {
+async function setThemeInTerminal(page: Page, value: 0 | 1 | 2 | 3) {
   const input = page.getByRole("main").getByRole("textbox");
-  await input.fill(`/experemental_theme_rusmodern ${enabled ? 1 : 0}`);
+  await input.fill(`set_theme ${value}`);
   await input.press("Enter");
 }
 
-test("keeps Russian Modern after reload, follows the OS and resets to System on command", async ({
-  context,
-  page,
-  baseURL,
-}) => {
-  await context.addCookies([{ name: "theme", value: "dark", url: baseURL! }]);
+test("sets all four themes by number and keeps Russian Modern after reload", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/ru/terminal");
   const root = page.locator("html");
+  await setThemeInTerminal(page, 2);
   await expect(root).toHaveAttribute("data-theme", "dark");
-
-  await setRusmodernInTerminal(page, true);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await setThemeInTerminal(page, 1);
+  await expect(root).toHaveAttribute("data-theme", "light");
+  await page.emulateMedia({ colorScheme: "light" });
+  await setThemeInTerminal(page, 3);
   await expect(root).toHaveAttribute("data-theme-style", "rusmodern");
   await expect(root).toHaveAttribute("data-theme", "light");
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(242, 231, 206)");
@@ -79,7 +95,7 @@ test("keeps Russian Modern after reload, follows the OS and resets to System on 
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(29, 56, 61)");
 
   await page.goto("/en/terminal");
-  await setRusmodernInTerminal(page, false);
+  await setThemeInTerminal(page, 0);
   await expect(root).not.toHaveAttribute("data-theme-style", "rusmodern");
   await page.goto("/en/settings");
   await expect(page.locator('[data-theme-choice="system"]')).toHaveAttribute(
@@ -109,7 +125,7 @@ for (const choice of ["light", "dark", "system"] as const) {
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/en/terminal");
     const root = page.locator("html");
-    await setRusmodernInTerminal(page, true);
+    await setThemeInTerminal(page, 3);
     await expect(root).toHaveAttribute("data-theme-style", "rusmodern");
 
     await page.goto("/en/settings");
@@ -118,13 +134,64 @@ for (const choice of ["light", "dark", "system"] as const) {
     await expect(selected).toHaveAttribute("aria-pressed", "true");
     await expect(root).not.toHaveAttribute("data-theme-style", "rusmodern");
     await page.goto("/en/terminal");
-    await expect(page.getByRole("log")).toContainText("/experemental_theme_rusmodern 1");
+    await expect(page.getByRole("log")).toContainText("set_theme 3");
     await expect(root).not.toHaveAttribute("data-theme-style", "rusmodern");
     await expect(root).toHaveAttribute("data-theme", choice === "system" ? "light" : choice);
     await page.goto("/en/settings");
     await expect(selected).toHaveAttribute("aria-pressed", "true");
   });
 }
+
+test("recalls submitted commands in order and restores the unsent draft", async ({ page }) => {
+  await page.goto("/en/terminal");
+  const input = page.getByRole("textbox", { name: "Command", exact: true });
+  const log = page.getByRole("log");
+  for (const command of ["/help", "set_theme 2"]) {
+    await input.fill(command);
+    await input.press("Enter");
+  }
+  await page.reload();
+  await expect(log).toContainText("set_theme 2");
+  await input.fill("unfinished");
+  await input.press("ArrowUp");
+  await expect(input).toHaveValue("set_theme 2");
+  await input.press("ArrowUp");
+  await expect(input).toHaveValue("/help");
+  await input.press("ArrowUp");
+  await expect(input).toHaveValue("/help");
+  await input.press("ArrowDown");
+  await expect(input).toHaveValue("set_theme 2");
+  await input.press("ArrowDown");
+  await expect(input).toHaveValue("unfinished");
+  await expect(log.getByRole("button", { name: "/clear", exact: true })).toHaveCount(1);
+
+  await input.fill("/clear");
+  await input.press("Enter");
+  await expect(log).toBeEmpty();
+  await input.press("ArrowUp");
+  await expect(input).toHaveValue("");
+});
+
+test("completes a unique command with Tab and keeps native Tab navigation otherwise", async ({
+  page,
+}) => {
+  await page.goto("/en/terminal");
+  const input = page.getByRole("textbox", { name: "Command", exact: true });
+  const log = page.getByRole("log");
+  await input.fill("set_t");
+  await input.press("Tab");
+  await expect(input).toHaveValue("set_theme");
+  await expect(input).toBeFocused();
+  await expect(log).toBeEmpty();
+
+  for (const prefix of ["/c", "unknown", "set_theme", ""]) {
+    await input.fill(prefix);
+    await input.press("Tab");
+    await expect(input).toHaveValue(prefix);
+    await expect(input).not.toBeFocused();
+  }
+  await expect(log).toBeEmpty();
+});
 
 for (const viewport of [
   { width: 1440, height: 900 },

@@ -65,7 +65,12 @@
   margin: 0;
   padding: 0;
 }
-.help li + li {
+.options {
+  list-style: none;
+  margin: 4px 0 0;
+  padding-inline-start: 1em;
+}
+.help > li + li {
   margin-top: 4px;
 }
 .detail {
