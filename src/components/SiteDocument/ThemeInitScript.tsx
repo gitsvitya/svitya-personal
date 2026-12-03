@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useHydrated } from "../../hooks/useHydrated";
 
 // Runs directly from the initial HTML, even when Next's scripts cannot load.
 const THEME_INIT = `(function(){
@@ -14,14 +14,8 @@ const THEME_INIT = `(function(){
   document.documentElement.setAttribute('data-theme', theme);
 })();`;
 
-const subscribeToHydration = () => () => undefined;
-
 export default function ThemeInitScript() {
-  const isHydrated = useSyncExternalStore(
-    subscribeToHydration,
-    () => true,
-    () => false
-  );
+  const isHydrated = useHydrated();
 
   // Match the server HTML during hydration, then remove the executed script.
   // A locale navigation mounts this component on the client, where the theme

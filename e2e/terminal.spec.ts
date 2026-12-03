@@ -78,6 +78,38 @@ async function setThemeInTerminal(page: Page, value: 0 | 1 | 2 | 3) {
   await input.press("Enter");
 }
 
+test("accepts the first terminal command once its handlers are ready", async ({ page }) => {
+  let releaseScripts = () => {};
+  const scriptsReady = new Promise<void>((resolve) => {
+    releaseScripts = resolve;
+  });
+  await page.route(/\.js(?:\?|$)/, async (route) => {
+    await scriptsReady;
+    await route.continue();
+  });
+  try {
+    await page.goto("/en/terminal", { waitUntil: "commit" });
+    const terminal = page.getByRole("main");
+    const input = terminal.getByRole("textbox", { name: "Command" });
+    const help = terminal.getByRole("button", { name: "/help", exact: true });
+    const run = terminal.getByRole("button", { name: "Run", exact: true });
+    await expect(input).toBeDisabled();
+    await expect(help).toBeDisabled();
+    await expect(run).toBeDisabled();
+
+    releaseScripts();
+    await input.fill("/set_theme 3");
+    await expect(help).toBeEnabled();
+    await expect(run).toBeEnabled();
+    await input.press("Enter");
+    await expect(terminal.getByRole("log")).toContainText("/set_theme 3");
+    await expect(page.locator("html")).toHaveAttribute("data-theme-style", "rusmodern");
+  } finally {
+    releaseScripts();
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+  }
+});
+
 test("sets all four themes by number and keeps Russian Modern after reload", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/ru/terminal");

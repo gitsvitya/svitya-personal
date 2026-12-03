@@ -1,6 +1,7 @@
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef } from "react";
 import type { AppTranslations } from "../../content/ui-text";
 import { useCookieNotice } from "../../hooks/useCookieNotice";
+import { useHydrated } from "../../hooks/useHydrated";
 import { dismissCookieNotice } from "../../utils/cookieNotice";
 import styles from "./CookieBanner.module.css";
 
@@ -10,16 +11,10 @@ type CookieBannerProps = {
   onClose: () => void;
 };
 
-const subscribeToHydration = () => () => undefined;
-
 function CookieBanner({ text, forceOpen, onClose }: CookieBannerProps) {
   const bannerRef = useRef<HTMLDivElement>(null);
   const isClosed = useCookieNotice();
-  const isHydrated = useSyncExternalStore(
-    subscribeToHydration,
-    () => true,
-    () => false
-  );
+  const isHydrated = useHydrated();
   const isVisible = isHydrated && (!isClosed || forceOpen);
 
   useEffect(() => {

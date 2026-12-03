@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useHydrated } from "../../hooks/useHydrated";
 import type { Language } from "../../types/domain";
 import Section from "../Section/Section";
 import { useSitePreferences } from "../SiteShell/SitePreferencesContext";
@@ -112,6 +113,7 @@ function TerminalReply({
 
 export default function AppTerminal({ language }: { language: Language }) {
   const text = copy[language];
+  const isHydrated = useHydrated();
   const { setTheme } = useSitePreferences();
   const { commands, entries } = useTerminalHistory();
   const [input, setInput] = useState("");
@@ -178,7 +180,12 @@ export default function AppTerminal({ language }: { language: Language }) {
     <Section id="terminal" title={text.title} contentClassName={styles.layout}>
       <p className={styles.intro}>
         {text.intro} {text.beforeHelp}{" "}
-        <button className={styles.action} type="button" onClick={() => selectCommand("/help")}>
+        <button
+          className={styles.action}
+          type="button"
+          disabled={!isHydrated}
+          onClick={() => selectCommand("/help")}
+        >
           <code>/help</code>
         </button>
         {text.afterHelp}
@@ -207,6 +214,7 @@ export default function AppTerminal({ language }: { language: Language }) {
             <span aria-hidden="true">›</span>
             <input
               type="text"
+              disabled={!isHydrated}
               ref={field}
               value={input}
               onChange={(event) => editInput(event.target.value)}
@@ -221,7 +229,7 @@ export default function AppTerminal({ language }: { language: Language }) {
               enterKeyHint="send"
             />
           </div>
-          <button type="submit" className="button-control">
+          <button type="submit" className="button-control" disabled={!isHydrated}>
             {text.run}
           </button>
         </form>

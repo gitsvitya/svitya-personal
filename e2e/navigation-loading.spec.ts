@@ -86,15 +86,12 @@ test.describe("desktop keyboard", () => {
 
   test("prepares the focused case without requesting every visible case", async ({
     page,
-    context,
     browserName,
   }) => {
-    // The cookie notice is rendered by the hydrated client. Closing it also
-    // ensures it cannot change focus or scroll during keyboard navigation.
-    await context.clearCookies({ name: "cookie_notice_closed" });
     const requested = watchRouteRequests(page);
     await page.goto("/en/work");
-    await page.getByRole("region", { name: "Cookie notice" }).getByRole("button").click();
+    // Wait for focus handlers without moving the pointer over a case.
+    await expect(page.locator("#theme-init")).toHaveCount(0);
     const first = page.locator('main a[href^="/en/work/"]').first();
     const path = await first.getAttribute("href");
     const requestedCases = () => [...requested].filter((href) => href.startsWith("/en/work/"));
