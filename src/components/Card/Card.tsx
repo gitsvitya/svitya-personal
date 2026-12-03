@@ -26,7 +26,7 @@ function Card({ company, href, ctaLabel, preloadLogo = false }: CardProps) {
           className={styles.logoPic}
           src={company.logo}
           alt=""
-          sizes="(max-width: 360px) 70px, 84px"
+          sizes="(max-width: 360px) 78px, 94px"
           preload={preloadLogo}
         />
       </div>
