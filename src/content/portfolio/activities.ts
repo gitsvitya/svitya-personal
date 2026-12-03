@@ -120,8 +120,8 @@ export const ACTIVITY_COMPANIES = {
             en: "svitya.com design",
           },
           description: {
-            ru: "Макет адаптивного сайта в Figma (Desktop, Tablet, Mobile).",
-            en: "Responsive website design in Figma for desktop, tablet and mobile.",
+            ru: "Макеты десктопной и мобильной версий сайта в Figma.",
+            en: "Desktop and mobile website layouts in Figma.",
           },
         },
       ],
