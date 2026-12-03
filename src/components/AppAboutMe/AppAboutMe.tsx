@@ -54,6 +54,7 @@ function AppAboutMe({ text, language }: AppAboutMeProps) {
             <TransitionLink
               className="button-control arrow-link"
               href={buildLocalizedPath(language, "/work")}
+              prefetchWhen="idle"
             >
               {text.about.work}{" "}
               <span className="link-arrow" aria-hidden="true">
@@ -63,6 +64,7 @@ function AppAboutMe({ text, language }: AppAboutMeProps) {
             <TransitionLink
               className="button-control arrow-link"
               href={buildLocalizedPath(language, "/projects")}
+              prefetchWhen="idle"
             >
               {text.about.projects}{" "}
               <span className="link-arrow" aria-hidden="true">

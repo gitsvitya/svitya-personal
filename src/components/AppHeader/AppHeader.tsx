@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, type MouseEvent } from "react";
 import type { Language, SectionPath } from "../../types/domain";
@@ -6,6 +5,8 @@ import type { AppTranslations } from "../../content/ui-text";
 import { shouldHandleClientNavigation } from "../../utils/navigation";
 import { buildLanguageSwitchPath, buildLocalizedPath } from "../../utils/routing";
 import AppIcon from "../AppIcon/AppIcon";
+import RoutePrefetchLink from "../SiteShell/RoutePrefetchLink";
+import { useRouteTransition } from "../SiteShell/RouteTransitionContext";
 import { useSitePreferences } from "../SiteShell/SitePreferencesContext";
 import styles from "./AppHeader.module.css";
 
@@ -20,6 +21,7 @@ type AppHeaderProps = {
 function AppHeader({ text, language, activePath, onNavigate }: AppHeaderProps) {
   const pathname = usePathname();
   const { changeLanguage } = useSitePreferences();
+  const { pendingHref } = useRouteTransition();
   const menuRef = useRef<HTMLDetailsElement>(null);
   const menuButtonRef = useRef<HTMLElement>(null);
   const previousPath = useRef(pathname);
@@ -111,9 +113,10 @@ function AppHeader({ text, language, activePath, onNavigate }: AppHeaderProps) {
                     key={path}
                     className={`${styles.listItem} ${isActive ? styles.listItemActive : ""}`}
                   >
-                    <Link
+                    <RoutePrefetchLink
                       className={`${styles.listItemLink} ${icon ? styles.iconLink : ""} ${isActive ? styles.listItemLinkActive : ""}`}
                       href={href}
+                      data-navigation-pending={pendingHref === href || undefined}
                       aria-current={
                         isActive ? (pathname === href ? "page" : "location") : undefined
                       }
@@ -131,7 +134,7 @@ function AppHeader({ text, language, activePath, onNavigate }: AppHeaderProps) {
                           {label}
                         </span>
                       )}
-                    </Link>
+                    </RoutePrefetchLink>
                   </li>
                 );
               })}
@@ -139,27 +142,31 @@ function AppHeader({ text, language, activePath, onNavigate }: AppHeaderProps) {
           </details>
         </nav>
         <div className={styles.languages} role="group" aria-label={text.settings.language}>
-          {(["ru", "en"] as const).map((locale) => (
-            <span
-              key={locale}
-              className={`${styles.languageItem} ${language === locale ? styles.languageItemActive : ""}`}
-            >
-              <Link
-                prefetch={false}
-                lang={locale}
-                href={buildLanguageSwitchPath(locale, pathname)}
-                className={styles.language}
-                aria-current={language === locale ? "true" : undefined}
-                onClick={(event) => {
-                  if (!shouldHandleClientNavigation(event)) return;
-                  event.preventDefault();
-                  changeLanguage(locale);
-                }}
+          {(["ru", "en"] as const).map((locale) => {
+            const href = buildLanguageSwitchPath(locale, pathname);
+            return (
+              <span
+                key={locale}
+                className={`${styles.languageItem} ${language === locale ? styles.languageItemActive : ""}`}
               >
-                {locale.toUpperCase()}
-              </Link>
-            </span>
-          ))}
+                <RoutePrefetchLink
+                  prefetchWhen={activePath === null ? "never" : "intent"}
+                  lang={locale}
+                  href={href}
+                  data-navigation-pending={pendingHref === href || undefined}
+                  className={styles.language}
+                  aria-current={language === locale ? "true" : undefined}
+                  onClick={(event) => {
+                    if (!shouldHandleClientNavigation(event)) return;
+                    event.preventDefault();
+                    changeLanguage(locale);
+                  }}
+                >
+                  {locale.toUpperCase()}
+                </RoutePrefetchLink>
+              </span>
+            );
+          })}
         </div>
       </div>
     </header>

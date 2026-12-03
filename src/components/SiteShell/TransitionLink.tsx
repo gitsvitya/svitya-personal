@@ -1,21 +1,22 @@
 "use client";
 
-import Link from "next/link";
 import type { ComponentProps } from "react";
 import { shouldHandleClientNavigation } from "../../utils/navigation";
 import { useRouteTransition } from "./RouteTransitionContext";
+import RoutePrefetchLink from "./RoutePrefetchLink";
 
 export default function TransitionLink({
   href,
   onClick,
   replace,
   ...props
-}: Omit<ComponentProps<typeof Link>, "href"> & { href: string }) {
-  const { navigate } = useRouteTransition();
+}: ComponentProps<typeof RoutePrefetchLink>) {
+  const { navigate, pendingHref } = useRouteTransition();
   return (
-    <Link
+    <RoutePrefetchLink
       {...props}
       href={href}
+      data-navigation-pending={pendingHref === href || undefined}
       replace={replace}
       onClick={(event) => {
         onClick?.(event);

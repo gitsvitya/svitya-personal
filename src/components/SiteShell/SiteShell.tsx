@@ -45,11 +45,14 @@ function SiteShell({
   const text = getTranslations(language);
   const { theme, themePreference, setTheme } = useThemePreference("light");
   const [isPending, startTransition] = useTransition();
+  const [requestedHref, setRequestedHref] = useState<string | null>(null);
+  const pendingHref = isPending && requestedHref !== pathname ? requestedHref : null;
   const { isCookieBannerOpen, showCookieBanner, hideCookieBanner } = useCookieBanner();
 
   const navigate = useCallback(
     (href: string, options: RouteTransitionOptions = {}) => {
       if (href === pathname && !isPending) return;
+      setRequestedHref(href);
       // Keep the current screen readable until Next commits the destination.
       // Reselecting this page must also supersede a pending navigation, without
       // adding another copy of the current URL to browser history.
@@ -61,10 +64,7 @@ function SiteShell({
     [isPending, pathname, router]
   );
 
-  const routeTransitionValue = useMemo(
-    () => ({ navigate, isTransitioning: isPending }),
-    [navigate, isPending]
-  );
+  const routeTransitionValue = useMemo(() => ({ navigate, pendingHref }), [navigate, pendingHref]);
 
   const changeLanguage = useCallback(
     (nextLanguage: Language) => {
@@ -117,6 +117,13 @@ function SiteShell({
       >
         <RouteStatusContext.Provider value={setNotFoundPath}>
           <div className={styles.page} data-section={isNotFound ? undefined : activePath}>
+            {pendingHref && (
+              <div
+                className={styles.navigationIndicator}
+                data-navigation-indicator
+                aria-hidden="true"
+              />
+            )}
             <AppHeader
               text={text}
               language={language}

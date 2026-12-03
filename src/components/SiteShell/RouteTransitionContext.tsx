@@ -9,7 +9,7 @@ export type RouteTransitionOptions = {
 
 type RouteTransitionContextValue = {
   navigate: (href: string, options?: RouteTransitionOptions) => void;
-  isTransitioning: boolean;
+  pendingHref: string | null;
 };
 
 export const RouteTransitionContext = createContext<RouteTransitionContextValue | null>(null);

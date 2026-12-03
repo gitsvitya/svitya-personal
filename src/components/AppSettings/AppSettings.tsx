@@ -3,6 +3,7 @@
 import { getTranslations } from "../../content/ui-text";
 import { buildLocalizedPath } from "../../utils/routing";
 import Section from "../Section/Section";
+import { useRouteTransition } from "../SiteShell/RouteTransitionContext";
 import { useSitePreferences } from "../SiteShell/SitePreferencesContext";
 import TransitionLink from "../SiteShell/TransitionLink";
 import styles from "./AppSettings.module.css";
@@ -11,6 +12,7 @@ export default function AppSettings() {
   const { themePreference, setTheme, language, changeLanguage, showCookieBanner } =
     useSitePreferences();
   const text = getTranslations(language);
+  const { pendingHref } = useRouteTransition();
   const ru = language === "ru";
   return (
     <Section id="settings" title={text.sections.settings} contentClassName={styles.layout}>
@@ -28,6 +30,9 @@ export default function AppSettings() {
                 type="button"
                 className={styles.choice}
                 data-language-choice={locale}
+                data-navigation-pending={
+                  pendingHref === buildLocalizedPath(locale, "/settings") || undefined
+                }
                 aria-pressed={language === locale}
                 onClick={() => changeLanguage(locale)}
               >

@@ -57,10 +57,16 @@ assets.
 for selected companies. Keep both translations complete and only add verified results.
 `presentation.ts` contains the catalog descriptions, summaries, statuses, and optional metrics.
 
-Navigation starts immediately and keeps the previous page visible while the destination
-loads. Content, the active menu item, and the mobile menu update on the same route commit
-using the shared 300 ms transition. Language changes also animate header and footer copy.
-The system's reduced-motion preference disables these animations.
+After About becomes interactive, the site prefetches Work and Projects in the current
+language while the browser is idle. On touch devices, visible catalog cards also prefetch
+their detail routes. Navigation links can prefetch on focus, hover, or touch. Data Saver
+suppresses these background requests in browsers that expose the preference.
+
+Navigation marks the selected link immediately and keeps the previous page readable.
+A thin status line appears if a transition takes longer than 300 ms. The destination
+content, active menu item, and mobile menu update together when the route is ready.
+Language changes also animate header and footer copy. Reduced motion keeps the line static
+and disables the content animations.
 
 Shared colors, typography, controls and interaction rules are documented in
 [Style conventions](docs/styles.md).

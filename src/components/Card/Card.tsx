@@ -12,7 +12,11 @@ type CardProps = {
 
 function Card({ company, href, ctaLabel, preloadLogo = false }: CardProps) {
   return (
-    <TransitionLink className={`${styles.card} ${styles.catalogRow} arrow-link`} href={href}>
+    <TransitionLink
+      className={`${styles.card} ${styles.catalogRow} arrow-link`}
+      href={href}
+      prefetchWhen="touch-viewport"
+    >
       <div className={styles.cardHeader}>
         <div className={styles.cardIdentity}>
           <span className={styles.cardYear}>{company.year}</span>

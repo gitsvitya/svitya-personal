@@ -19,7 +19,7 @@ const { navigate } = vi.hoisted(() => ({
 vi.mock("../SiteShell/RouteTransitionContext", () => ({
   useRouteTransition: () => ({
     navigate,
-    isTransitioning: false,
+    pendingHref: null,
   }),
 }));
 
